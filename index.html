@@ -761,11 +761,11 @@ function rowsNow(){ return PB.orderOf(activeBoards(), stockList(), {round10:S.ro
 
 /* ---------- Pro / Whop ---------- */
 var SITE = 'https://samsbench.com/pedal-bom/';
-/* Whop product prod_MtSfWKH4Q0i75 (suggested prices, awaiting user review): $15 once or $8 a year. ?a=<affiliate> uses the plan links. */
-var CHECKOUT_PLAN = 'plan_QYCLrNtPsKVfn', CHECKOUT_PLAN_YEAR = 'plan_7H8FAvvpHnz8T';
-var CHECKOUT_REDIRECT = 'https://whop.com/checkout/ch_GGBTDABzIevgDJt/';   // lifetime, returns to SITE?bought=1#proSec
-var CHECKOUT_YEAR = 'https://whop.com/checkout/ch_48LBj7cViMS6L0H/';
-var PRICE = '$15', PRICE_YEAR = '$8';
+/* Whop product prod_MtSfWKH4Q0i75. 12-16 user: Pro is first month free, then $3 a month, cancel any time (plan plan_6OYxoK5HulhhZ).
+   Old $15-once (plan_QYCLrNtPsKVfn) and $8-a-year (plan_7H8FAvvpHnz8T) buyers stay Pro (/api/verify). ?a=<affiliate> uses the plan link. */
+var CHECKOUT_PLAN = 'plan_6OYxoK5HulhhZ';
+var CHECKOUT_REDIRECT = 'https://whop.com/checkout/ch_I9GNa9IMXC02esK/';   // monthly, returns to SITE?bought=1
+var PRICE = '$3';
 var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
 var APP_KEY = 'pedal-bom';
 var GIFT_OK = {};
@@ -779,15 +779,18 @@ function affCode(){
   try{ if(a) localStorage.setItem('pb.aff', JSON.stringify({a:a, t:Date.now()})); else { var s = JSON.parse(localStorage.getItem('pb.aff') || 'null'); a = s && s.a && Date.now() - s.t < 60 * 864e5 ? s.a : ''; } }catch(e){}
   return a;
 }
-function buyUrl(year){
-  var a = affCode(), plan = year ? CHECKOUT_PLAN_YEAR : CHECKOUT_PLAN, ch = year ? CHECKOUT_YEAR : CHECKOUT_REDIRECT;
+function buyUrl(){
+  var a = affCode(), plan = CHECKOUT_PLAN, ch = CHECKOUT_REDIRECT;
   if(!plan) return '';
   return a ? 'https://whop.com/checkout/' + plan + '?a=' + encodeURIComponent(a) : (ch || 'https://whop.com/checkout/' + plan);
 }
+/* 12-16 user: Pro is monthly now, so an email unlock is asked again once a week (was every 30 days for the yearly plan).
+   Cancelled or lapsed (valid:false) -> Pro off, event pro-lapsed. A failed check (offline, server down) keeps Pro.
+   Gift codes are not re-checked. Old $15-once and $8-a-year buyers stay Pro as long as /api/verify says valid. */
 function recheckPro(){
   if(!PRO.key || PRO.key.indexOf('gift:') === 0 || PRO.key.indexOf('@') < 0) return;
-  if(Date.now() - (+PRO.checked || 0) < 30 * 864e5) return;
-  verifyLicense(PRO.key).then(function(j){ if(j.valid){ PRO.checked = Date.now(); PRO.kind = j.kind || PRO.kind; lsSet(PROKEY, PRO); } else { PRO = {key:'', kind:''}; lsSet(PROKEY, PRO); renderAll(); } }, function(){});
+  if(Date.now() - (+PRO.checked || 0) < 7 * 864e5) return;
+  verifyLicense(PRO.key).then(function(j){ if(j.valid){ PRO.checked = Date.now(); PRO.kind = j.kind || PRO.kind; lsSet(PROKEY, PRO); } else { PRO = {key:'', kind:''}; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderAll(); } }, function(){});
 }
 function checkGift(code){
   var c = String(code || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').replace(/^-+|-+$/g, '');
@@ -1064,12 +1067,11 @@ function renderPrint(){
 function renderPro(){
   var el = $('proSec');
   if(isPro()){ el.innerHTML = '<h2>Pro is on</h2><p class="on">Every board merged and every drawer line counted. Thanks for buying.</p>'; return; }
-  var u = buyUrl(false), uy = buyUrl(true);
+  var u = buyUrl();
   el.innerHTML = '<h2>Pedal BOM Pro</h2>'
     + '<ul><li>Merge every board you\'re building into one order (free merges ' + FREE_BOARDS + ')</li><li>Keep your whole parts stash in the drawers (free counts ' + FREE_STOCK + ' lines)</li><li>Print the list without our footer</li></ul>'
     + '<div class="plans">'
-    + '<div class="plan"><b>' + PRICE + ' once</b>Pay once, keep it.' + (u ? '<br><a class="btn" data-buy="life" href="' + esc(u) + '" target="_blank" rel="noopener">Get Pro for ' + PRICE + '</a>' : '<br><b style="font-size:16px">Checkout opens soon.</b>') + '</div>'
-    + '<div class="plan"><b>' + PRICE_YEAR + ' a year</b>Cancel any time.' + (uy ? '<br><a class="btn" data-buy="year" href="' + esc(uy) + '" target="_blank" rel="noopener">Get Pro for ' + PRICE_YEAR + '/year</a>' : '<br><b style="font-size:16px">Checkout opens soon.</b>') + '</div>'
+    + '<div class="plan"><b>First month free</b>Then ' + PRICE + ' a month. Cancel any time.' + (u ? '<br><a class="btn" data-buy="month" href="' + esc(u) + '" target="_blank" rel="noopener">Start the free month</a>' : '<br><b style="font-size:16px">Checkout opens soon.</b>') + '</div>'
     + '</div>'
     + '<div class="prorow"><div><label class="f" for="licKey">Got a gift code, or already bought? Enter the code, or the email you paid with</label><input type="text" id="licKey" autocomplete="email" spellcheck="false" placeholder="you@example.com or GIFT-CODE"></div><div style="flex:0"><button class="btn" type="button" id="btnLic">Unlock Pro</button></div></div><p class="note" id="licNote" aria-live="polite"></p>';
 }
@@ -1187,9 +1189,9 @@ document.addEventListener('click', function(e){
   if(t.id === 'btnBackup'){ if(S.example){ toast('Leave the example first: this saves your own data'); return; }
     download('pedal-bom-' + todayStr() + '.json', JSON.stringify(S, null, 1), 'application/json'); track('backup'); return; }
   if(t.id === 'btnLic'){ unlock(); return; }
-  var buy = t.closest && t.closest('a[data-buy]'); if(buy){ trackOnce('buy-click'); trackOnce(buy.dataset.buy === 'year' ? 'buy-year' : 'buy-life'); return; }
+  var buy = t.closest && t.closest('a[data-buy]'); if(buy){ trackOnce('buy-click'); return; }
 });
-document.addEventListener('auxclick', function(e){ var a = e.button === 1 && e.target.closest && e.target.closest('a[data-buy]'); if(a){ trackOnce('buy-click'); trackOnce(a.dataset.buy === 'year' ? 'buy-year' : 'buy-life'); } });
+document.addEventListener('auxclick', function(e){ var a = e.button === 1 && e.target.closest && e.target.closest('a[data-buy]'); if(a) trackOnce('buy-click'); });
 $('stockText').addEventListener('keydown', function(e){ if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)) previewStock(); });
 $('fileRestore').addEventListener('change', function(ev){
   var f = ev.target.files && ev.target.files[0]; if(!f) return;
