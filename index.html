@@ -173,6 +173,7 @@ table.ord .tag{font-size:12px;font-weight:700;color:var(--amber);display:block}
 .pro input{background:#fff;color:var(--ink)}
 .pro .prorow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .pro .prorow > div{flex:1 1 260px}
+.pro .prorow .btn{white-space:nowrap}
 .pro label.f{color:var(--silk)}
 .pro .note{color:var(--silk)}
 .pro p.on{font-size:17px}
@@ -213,14 +214,15 @@ footer .btn{border-color:var(--silk)}
   .parts-wrap table.parts{min-width:460px}
 }
 @media print{
+  @page{margin:12mm}
   body{background:#fff}
   body > .wrap, .toast, .skip-link{display:none !important}
   #printSheet{display:block;font-family:var(--sans);color:#000}
-  #printSheet table{width:100%;border-collapse:collapse;font-size:12px}
+  #printSheet table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
   #printSheet tr{page-break-inside:avoid;break-inside:avoid}
   #printSheet td,#printSheet th{border-bottom:1px solid #999;padding:3px 4px;text-align:left}
   #printSheet td.chk{width:22px;text-align:center}
-  #printSheet h1{font-size:20px;margin:0 0 4px}
+  #printSheet h1{color:#000;font-size:20px;line-height:1.2;letter-spacing:0;margin:0 0 4px}
 }
 </style>
 </head>
@@ -1119,16 +1121,17 @@ function partsTable(b){
 function reread(p, val, cat){
   var raw = String(val == null ? '' : val).trim();
   if(!raw) return null;
+  var cleanVal = cat === 'resistor' ? raw.replace(/\s+trim(mer|pot)?$/i, '') : raw;
   var c = cat === 'ceramic' || cat === 'film' || cat === 'electrolytic' || cat === 'bipolar' || cat === 'tantalum' ? 'cap' : cat;
-  var q = PB.makePart(c, raw, c === 'cap' ? cat : '');
+  var q = PB.makePart(c, cleanVal, c === 'cap' ? cat : '');
   if(!q && cat === 'pot') return null;
-  if(!q) q = PB.guessPart(raw, '');
+  if(!q) q = PB.guessPart(cleanVal, '');
   if(!q || (c !== 'other' && q.cat !== cat && !(c === 'cap' && q.cat === cat))) {
     if(q && c === 'cap' && /^(ceramic|film|electrolytic|bipolar|tantalum)$/.test(q.cat)) q.cat = cat;
-    else q = {cat:cat, key:raw.toUpperCase().slice(0, 40), label:raw.slice(0, 40)};
+    else q = {cat:cat, key:cleanVal.toUpperCase().slice(0, 40), label:cleanVal.slice(0, 40)};
   }
   if(!q.key) return null;
-  p.cat = q.cat; p.key = q.key; p.label = q.label; p.guessed = false; p.raw = raw.slice(0, 60);
+  p.cat = q.cat; p.key = q.key; p.label = q.label; p.guessed = false; p.raw = cleanVal.slice(0, 60);
   return p;
 }
 
@@ -1147,7 +1150,7 @@ function renderStock(){
       }).join('') + '</div>';
     }).join('') + '</div>';
 }
-function sortKey(s){ var r = {cat:s.cat, key:s.key}; if(s.cat === 'resistor' || s.cat === 'trimpot') return PB.ohms(s.key); if(/^(ceramic|film|electrolytic|tantalum|cap)$/.test(s.cat)) return PB.pf(s.key); return 0; }
+function sortKey(s){ var r = {cat:s.cat, key:s.key}; if(s.cat === 'resistor' || s.cat === 'trimpot') return PB.ohms(s.key); if(/^(ceramic|film|electrolytic|bipolar|tantalum|cap)$/.test(s.cat)) return PB.pf(s.key); return 0; }
 function addStock(items){
   var addedLines = 0;
   items.forEach(function(it){
@@ -1281,9 +1284,9 @@ drop.addEventListener('drop', function(e){ addFiles(e.dataTransfer && e.dataTran
 $('filePdf').addEventListener('change', function(e){ addFiles(e.target.files); e.target.value = ''; });
 
 document.addEventListener('input', function(e){
-  var t = e.target, f = t.getAttribute && t.getAttribute('data-f'); if(!f || S.example && f !== 'name' && false) return;
+  var t = e.target, f = t.getAttribute && t.getAttribute('data-f'); if(!f) return;
   var b = findBoard(t);
-  if(f === 'name' && b){ b.name = t.value.slice(0, 60); userEdit(); save(); return; }
+  if(f === 'name' && b){ b.name = t.value.slice(0, 60); userEdit(); save(); renderOrder(); var del = t.closest('[data-b]').querySelector('.del'); if(del) del.setAttribute('aria-label', 'Remove ' + (b.name || 'board')); return; }
   if(f === 'qty' && b){ if(t.value === '') return; var was = b.qty; b.qty = int(t.value, 0, 50, 1); if(b.qty !== was && b.qty > 1) trackEver('board-qty'); changed(); return; }
   if(f === 'pn' && b){ var p = b.parts[+t.closest('[data-p]').dataset.p]; if(p && t.value !== ''){ p.n = int(t.value, 1, 500, 1); changed(); } return; }
   if(f === 'sq'){ var s = S.stock[+t.closest('[data-s]').dataset.s]; if(s && t.value !== ''){ s.qty = int(t.value, 0, 99999, 0); userEdit(); save(); redraw(function(){ renderBoards(); renderOrder(); }); } return; }
@@ -1291,10 +1294,11 @@ document.addEventListener('input', function(e){
 document.addEventListener('change', function(e){
   var t = e.target, f = t.getAttribute && t.getAttribute('data-f'), b = findBoard(t);
   if(t.id === 'optRound'){ S.round10 = t.checked; changed(); return; }
+  if(f === 'sq'){ var s = S.stock[+t.closest('[data-s]').dataset.s]; if(s && t.value === '') t.value = s.qty; return; }
   if(!f || !b) return;
   var p = t.closest('[data-p]') ? b.parts[+t.closest('[data-p]').dataset.p] : null;
   if(f === 'pval' && p){ if(!reread(p, t.value, p.cat)) toast(p.cat === 'pot' ? 'Include a taper letter for pots (e.g. A100K, B25K)' : 'That value couldn\'t be read'); changed(); return; }
-  if(f === 'pcat' && p){ reread(p, p.raw || p.label, t.value); changed(); return; }
+  if(f === 'pcat' && p){ reread(p, p.raw || p.key || p.label, t.value); changed(); return; }
   if(f === 'pon' && p){ p.off = !t.checked; changed(); return; }
   if(f === 'qty'){ if(t.value === '') { t.value = b.qty; } return; }
 });
