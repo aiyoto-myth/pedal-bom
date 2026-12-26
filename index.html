@@ -375,7 +375,7 @@ function potKey(t){
   else if(word && (m = /^(\d+(?:\.\d+)?[KMR]\d*)$/.exec(s))){ taper = word; val = m[1]; }
   else return null;
   var o = ohms(val); if(!isFinite(o) || o < 100 || o > 1e7) return null;
-  var lab = ohmLabel(o); if(/R$/.test(lab)) lab = lab; return taper + lab + (dual ? ' DUAL' : '');
+  var lab = ohmLabel(o); return taper + lab + (dual ? ' DUAL' : '');
 }
 
 /* ---------- part categories ---------- */
@@ -787,7 +787,6 @@ function index(){
   function put(k, sku){ if(!IDX[k]) IDX[k] = sku; }
   Object.keys(SKUS.resistor || {}).forEach(function(k){ var o = ohms(k); if(isFinite(o)) put('resistor|' + ohmLabel(o), SKUS.resistor[k]); });
   ['ceramic', 'film'].forEach(function(c){ Object.keys(SKUS[c] || {}).forEach(function(k){ var p = pf(k); if(isFinite(p)) put(c + '|' + pfLabel(p), SKUS[c][k]); }); });
-  var EV = [25, 35, 50, 63, 16];
   var el = {}; Object.keys(SKUS.electrolytic || {}).forEach(function(k){ var m = /^(.*)_(\d+(?:\.\d+)?)V$/.exec(k); if(!m) return; var p = pf(m[1]); if(!isFinite(p)) return; (el[pfLabel(p)] = el[pfLabel(p)] || {})[+m[2]] = SKUS.electrolytic[k]; });
   Object.keys(el).forEach(function(v){ IDX['electrolytic|' + v + '|volts'] = el[v]; });
   var SMD = /^(MM|BAS|BAT54|LL|FDLL|PMEG|SOD|BZT|BZX84|MMSZ|TZM|BC8\d\d|2N7002|BSS|SOT)|W[A-Z]?$|-GS08$|M96$|,/;
@@ -884,7 +883,7 @@ function tidy(o){
   T.round10 = o.round10 !== false; T.example = !!o.example;
   T.boards = o.boards.slice(0, MAX_BOARDS).map(function(b){
     if(!b || typeof b !== 'object') return null;
-    return {id:typeof b.id === 'string' ? b.id : nid('b'), name:String(b.name || 'Board').slice(0, 60), qty:int(b.qty, 0, 50, 1), src:b.src === 'paste' ? 'paste' : 'pdf', file:String(b.file || '').slice(0, 120),
+    return {id:typeof b.id === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(b.id) ? b.id : nid('b'), name:String(b.name || 'Board').slice(0, 60), qty:int(b.qty, 0, 50, 1), src:b.src === 'paste' ? 'paste' : 'pdf', file:String(b.file || '').slice(0, 120),
       parts:(Array.isArray(b.parts) ? b.parts : []).map(tidyPart).filter(Boolean).slice(0, 600),
       check:(Array.isArray(b.check) ? b.check : []).filter(function(c){ return c && c.ref; }).map(function(c){ return {ref:String(c.ref).slice(0, 20), val:String(c.val || '').slice(0, 60), cat:CATSET[c.cat] ? c.cat : 'other', diagram:!!c.diagram}; }).slice(0, 40),
       open:!!b.open};
@@ -893,8 +892,9 @@ function tidy(o){
   T.got = (Array.isArray(o.got) ? o.got : []).slice(-5);
   return T;
 }
+var UNSAVED = false, WARNED_UNSAVED = false;
 function load(){ var o = tidy(lsGet(KEY, null)); if(!o) return false; S = o; return true; }
-function save(){ if(!S.example) lsSet(KEY, S); }
+function save(){ if(!S.example){ UNSAVED = !lsSet(KEY, S); if(UNSAVED && !WARNED_UNSAVED){ WARNED_UNSAVED = true; toast('This browser isn\'t saving (private mode or full storage). Use "Save a backup file" below to keep a copy.'); } } }
 
 /* free: 2 boards in the order (qty of each is free), 40 drawer lines */
 function activeBoards(){ var b = S.boards.filter(function(x){ return x.qty > 0; }); return isPro() ? b : b.slice(0, FREE_BOARDS); }
@@ -983,19 +983,21 @@ function shareLink(){ var s = seenVias(), own = s.length ? String(s[s.length - 1
 var FUNNEL_EV = {'example':1, 'tool-start':1, 'board-pdf':1, 'board-paste':1, 'pdf-empty':1, 'board-qty':1, 'stock-added':1, 'order-shown':1,
   'order-copy':1, 'order-csv':1, 'order-print':1, 'order-got':1, 'built-one':1, 'return-visit':1, 'limit-boards':1, 'limit-stock':1,
   'pro-view':1, 'buy-click':1, 'buy-life':1, 'buy-year':1, 'bought-return':1, 'pro-unlocked':1, 'pro-unlocked-gift':1, 'unlock-fail':1, 'share-copy':1, 'backup':1, 'restore':1};
-var GCQ = [], GCBUSY = false, ONCE = {};
+var GCQ = [], GCBUSY = false, GC_WAIT = 0, ONCE = {};
 var SKIP = (function(){ try{ return localStorage.getItem('skipgc') === 't'; }catch(e){ return false; } })();
 function gcDrain(){ if(!GCQ.length){ GCBUSY = false; return; } GCBUSY = true;
-  if(!(window.goatcounter && window.goatcounter.count)){ setTimeout(gcDrain, 500); return; }
+  if(!(window.goatcounter && window.goatcounter.count)){ if(++GC_WAIT > 40){ GCBUSY = false; return; } setTimeout(gcDrain, 500); return; }
+  GC_WAIT = 0;
   var n = GCQ.shift(); try{ window.goatcounter.count({path:n, title:n, event:true}); }catch(e){} setTimeout(gcDrain, 700); }
-function gcCount(name){ if(!GC_CODE || SKIP) return; GCQ.push(name); if(!GCBUSY){ GCBUSY = true; setTimeout(gcDrain, 1500); } }
+function gcCount(name){ if(!GC_CODE || SKIP) return; if(GCQ.length < 200) GCQ.push(name); if(!GCBUSY && GC_WAIT <= 40){ GCBUSY = true; setTimeout(gcDrain, 1500); } }
 function gcPlain(name){ if(SRC !== 'selftest') gcCount(name); }
 function track(name){ if(SRC === 'selftest') return; if(S.example && name !== 'example') return; gcCount(name); if(SRC && FUNNEL_EV[name]) gcCount(name + '.' + SRC); }
 function trackOnce(name){ if(S.example && name !== 'example') return; if(ONCE[name]) return; ONCE[name] = 1; try{ if(sessionStorage.getItem('pb.once.' + name)) return; sessionStorage.setItem('pb.once.' + name, '1'); }catch(e){} track(name); }
 function trackEver(name){ if(SRC === 'selftest' || S.example) return; if(ONCE['ever.' + name]) return; ONCE['ever.' + name] = 1; var seen = lsGet('pb.ever', {}); if(!seen || typeof seen !== 'object') seen = {}; if(seen[name]) return; seen[name] = Date.now(); lsSet('pb.ever', seen); track(name); }
-var HUMAN = false, HUMAN_Q = [];
+var HUMAN = false, HUMAN_Q = [], HUMAN_EV = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
 function whenHuman(fn){ if(HUMAN) fn(); else HUMAN_Q.push(fn); }
-['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function(n){ window.addEventListener(n, function(e){ if(HUMAN || (e && e.isTrusted === false)) return; HUMAN = true; var q = HUMAN_Q; HUMAN_Q = []; q.forEach(function(f){ try{ f(); }catch(err){} }); }, {capture:true, passive:true}); });
+function onHuman(e){ if(HUMAN || (e && e.isTrusted === false)) return; HUMAN = true; HUMAN_EV.forEach(function(n){ window.removeEventListener(n, onHuman, true); }); var q = HUMAN_Q; HUMAN_Q = []; q.forEach(function(f){ try{ f(); }catch(err){} }); }
+HUMAN_EV.forEach(function(n){ window.addEventListener(n, onHuman, {capture:true, passive:true}); });
 var started = false;
 function userEdit(){ if(S.example) return; if(!started){ started = true; trackEver('tool-start'); } }
 var SAVED = null;
@@ -1009,13 +1011,13 @@ function toast(msg, undo){
 
 /* ---------- reading PDFs (pdf.js from cdnjs, loaded on first use) ---------- */
 var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-var pdfReady = null;
+var pdfReady = null, pdfWorkerUrl = '';
 function loadPdfJs(){
   if(pdfReady) return pdfReady;
   pdfReady = new Promise(function(res, rej){
     var s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js'; s.crossOrigin = 'anonymous';
     s.onload = function(){ var lib = window.pdfjsLib; if(!lib){ var e = new Error('pdf.js missing'); e.code = 'PDFJS_LOAD'; rej(e); return; }
-      try{ var blob = new Blob(["importScripts('" + PDFJS + "pdf.worker.min.js');"], {type:'application/javascript'}); lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob); }
+      try{ if(pdfWorkerUrl){ URL.revokeObjectURL(pdfWorkerUrl); pdfWorkerUrl = ''; } var blob = new Blob(["importScripts('" + PDFJS + "pdf.worker.min.js');"], {type:'application/javascript'}); pdfWorkerUrl = URL.createObjectURL(blob); lib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl; }
       catch(e){ lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; }
       res(lib); };
     s.onerror = function(){ pdfReady = null; var e = new Error('could not load the PDF reader'); e.code = 'PDFJS_LOAD'; rej(e); };
@@ -1023,13 +1025,16 @@ function loadPdfJs(){
   });
   return pdfReady;
 }
+window.addEventListener('pagehide', function(){ if(pdfWorkerUrl){ URL.revokeObjectURL(pdfWorkerUrl); pdfWorkerUrl = ''; pdfReady = null; } });
 function readPdf(file){
   return loadPdfJs().then(function(lib){ return file.arrayBuffer().then(function(buf){ return lib.getDocument({data:new Uint8Array(buf), disableFontFace:true, isEvalSupported:false}).promise; }); })
     .then(function(doc){
       var pages = [], n = Math.min(doc.numPages, 40), chain = Promise.resolve();
-      for(var p = 1; p <= n; p++) (function(p){ chain = chain.then(function(){ return doc.getPage(p).then(function(pg){ return pg.getTextContent(); }).then(function(tc){
-        pages.push(tc.items.filter(function(i){ return i.str !== undefined; }).map(function(i){ return {s:i.str, x:i.transform[4], y:i.transform[5], w:i.width, h:i.height || Math.abs(i.transform[3])}; })); }); }); })(p);
-      return chain.then(function(){ return PB.linesFromItems(pages); });
+      for(var p = 1; p <= n; p++) (function(p){ chain = chain.then(function(){ return doc.getPage(p).then(function(pg){ return pg.getTextContent().then(function(tc){
+        pages.push(tc.items.filter(function(i){ return i.str !== undefined; }).map(function(i){ return {s:i.str, x:i.transform[4], y:i.transform[5], w:i.width, h:i.height || Math.abs(i.transform[3])}; }));
+        try{ pg.cleanup(); }catch(e){}
+      }, function(err){ try{ pg.cleanup(); }catch(e){} throw err; }); }); }); })(p);
+      return chain.then(function(){ try{ doc.destroy(); }catch(e){} return PB.linesFromItems(pages); }, function(err){ try{ doc.destroy(); }catch(e){} throw err; });
     });
 }
 function nameFromFile(f){ var n = String(f.name || 'Board').replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').replace(/\b(build ?doc(ument)?|documentation|pedalpcb|pcb|aion ?fx|madbean|rev\s?\w+|v\d+(\.\d+)?)\b/ig, '').replace(/\s+/g, ' ').trim(); return n ? n.replace(/([a-z])([A-Z])/g, '$1 $2').slice(0, 40) : 'Board'; }
@@ -1093,7 +1098,6 @@ function renderBoards(){
     }
     h += '</div>';
     if(cov && cov.pct < 100 && cov.missing.length && b.qty) h += '<p class="miss">Missing: ' + esc(cov.missing.slice(0, 8).join(', ')) + (cov.missing.length > 8 ? ' and ' + (cov.missing.length - 8) + ' more' : '') + '</p>';
-    var real = b.check.filter(function(c){ return !c.diagram; }), diag = b.check.filter(function(c){ return c.diagram; });
     if(b.check.length){
       h += '<div class="checks"><b>' + b.check.length + ' ' + plural(b.check.length, 'line') + ' worth a look</b> (we couldn\'t tell what ' + plural(b.check.length, 'it is', 'they are') + '):<ul>'
         + b.check.map(function(c, k){ return '<li><span class="mono">' + esc(c.ref) + '</span> ' + esc(c.val) + (c.diagram ? ' <i>(only on a diagram page)</i>' : '') + ' <button class="btn small" type="button" data-act="chkAdd" data-k="' + k + '">Add as a part</button> <button class="btn small" type="button" data-act="chkDrop" data-k="' + k + '">Ignore</button></li>'; }).join('')
@@ -1156,7 +1160,7 @@ function addStock(items){
   items.forEach(function(it){
     var hit = null; S.stock.forEach(function(s){ if(s.cat === it.cat && s.key === it.key) hit = s; });
     if(hit) hit.qty = Math.min(99999, hit.qty + it.qty);
-    else { S.stock.push({cat:it.cat, key:it.key, label:it.label, qty:it.qty}); addedLines++; }
+    else if(S.stock.length < MAX_STOCK){ S.stock.push({cat:it.cat, key:it.key, label:it.label, qty:it.qty}); addedLines++; }
   });
   return addedLines;
 }
@@ -1227,6 +1231,8 @@ function renderPrint(){
     + rows.map(function(r){ return '<tr><td class="chk">☐</td><td>' + esc(PB.CAT_ONE[r.cat]) + '</td><td>' + esc(r.label) + '</td><td>' + r.need + '</td><td>' + (r.have || '') + '</td><td><b>' + (r.buy || '') + '</b></td><td>' + esc(r.buy ? r.sku : '') + '</td><td>' + esc(Object.keys(r.boards).join(', ')) + '</td></tr>'; }).join('')
     + '</tbody></table>' + (isPro() ? '' : '<p style="font-size:11px">samsbench.com/pedal-bom</p>');
 }
+window.addEventListener('beforeprint', function(){ if(lastRows.length) renderPrint(); });
+window.addEventListener('afterprint', function(){ $('printSheet').innerHTML = ''; });
 
 /* ---------- render: pro ---------- */
 function renderPro(){
@@ -1310,7 +1316,7 @@ document.addEventListener('click', function(e){
   if(act === 'qdn' && b){ b.qty = Math.max(0, b.qty - 1); changed(); return; }
   if(act === 'delBoard' && b){ var idx = S.boards.indexOf(b); S.boards.splice(idx, 1); changed(); toast('Removed ' + b.name, function(){ S.boards.splice(Math.min(idx, S.boards.length), 0, b); changed(); }); return; }
   if(act === 'toggleParts' && b){ b.open = !b.open; save(); redraw(renderBoards); return; }
-  if(act === 'delPart' && b){ var k = +a.closest('[data-p]').dataset.p, gone = b.parts.splice(k, 1)[0]; changed(); toast('Removed ' + (gone.ref || gone.label), function(){ b.parts.splice(k, 0, gone); changed(); }); return; }
+  if(act === 'delPart' && b){ var k = +a.closest('[data-p]').dataset.p, gone = b.parts.splice(k, 1)[0]; changed(); toast('Removed ' + (gone.ref || gone.label), function(){ if(S.boards.indexOf(b) < 0) return; b.parts.splice(Math.min(k, b.parts.length), 0, gone); changed(); }); return; }
   if(act === 'addPart' && b){ b.parts.push({ref:'', cat:'resistor', key:'10K', label:'10K', n:1, off:false, guessed:false, volt:0, raw:'10K'}); changed(); var ins = document.querySelectorAll('[data-b="' + b.id + '"] [data-f="pval"]'); if(ins.length){ ins[ins.length - 1].focus(); ins[ins.length - 1].select(); } return; }
   if(act === 'chkAdd' && b){ var c = b.check.splice(+a.dataset.k, 1)[0]; var np = {ref:c.ref, cat:c.cat === 'cap' ? 'film' : c.cat, key:'', label:'', n:1, off:false, guessed:false, volt:0, raw:c.val};
     if(!reread(np, c.val, np.cat)) np = {ref:c.ref, cat:'other', key:String(c.val).toUpperCase().slice(0, 40) || '?', label:c.val || '?', n:1, off:false, guessed:false, volt:0, raw:c.val};
@@ -1349,11 +1355,11 @@ document.addEventListener('click', function(e){
     trackEver('board-paste'); $('pasteText').value = ''; $('pasteName').value = ''; $('pasteQty').value = 1; $('pasteBox').hidden = true; changed();
     toast('Added ' + r.parts.length + ' ' + plural(r.parts.length, 'part') + (r.check.length ? ', ' + r.check.length + ' worth a look' : '')); return; }
   if(t.id === 'btnStockOpen'){ $('stockBox').hidden = false; $('stockText').focus(); return; }
-  if(t.id === 'btnStockCancel'){ $('stockBox').hidden = true; $('stockPrev').hidden = true; return; }
+  if(t.id === 'btnStockCancel'){ PENDING = null; $('stockBox').hidden = true; $('stockPrev').hidden = true; $('stockPrev').innerHTML = ''; return; }
   if(t.id === 'btnStockRead'){ previewStock(); return; }
   if(t.id === 'btnStockAdd'){ if(!PENDING || !PENDING.length) return; if(S.example) leaveExample();
     var nNew = addStock(PENDING); if(!isPro() && S.stock.length > FREE_STOCK) trackOnce('limit-stock');
-    trackEver('stock-added'); var cnt = PENDING.length; PENDING = null; $('stockText').value = ''; $('stockPrev').hidden = true; $('stockBox').hidden = true; changed(); toast('Added ' + cnt + ' ' + plural(cnt, 'line') + ' to your drawers'); return; }
+    trackEver('stock-added'); var cnt = PENDING.length; PENDING = null; $('stockText').value = ''; $('stockPrev').hidden = true; $('stockPrev').innerHTML = ''; $('stockBox').hidden = true; changed(); toast('Added ' + cnt + ' ' + plural(cnt, 'line') + ' to your drawers'); return; }
   if(act === 'delStock'){ var si = +a.closest('[data-s]').dataset.s, gs = S.stock.splice(si, 1)[0]; changed(); toast('Removed ' + gs.label, function(){ S.stock.splice(si, 0, gs); changed(); }); return; }
   if(t.id === 'btnExample'){ enterExample(); return; }
   if(t.id === 'btnLeaveEx'){ leaveExample(); return; }
@@ -1375,14 +1381,14 @@ $('fileRestore').addEventListener('change', function(ev){
     SAVED = null; save(); track('restore'); toast('Restored'); };
   r.readAsText(f); ev.target.value = '';
 });
-function download(name, text, type){ var blob = new Blob([text], {type:type}), url = URL.createObjectURL(blob), l = document.createElement('a'); l.href = url; l.download = name; document.body.appendChild(l); l.click(); setTimeout(function(){ URL.revokeObjectURL(url); l.remove(); }, 500); }
+function download(name, text, type){ var blob = new Blob([text], {type:type}), url = URL.createObjectURL(blob), l = document.createElement('a'); l.href = url; l.download = name; l.hidden = true; l.tabIndex = -1; l.setAttribute('aria-hidden', 'true'); document.body.appendChild(l); l.click(); setTimeout(function(){ URL.revokeObjectURL(url); l.remove(); }, 1000); }
 function copyText(s){
   if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(s).then(function(){ return true; }, function(){ return fallbackCopy(s); });
   return Promise.resolve(fallbackCopy(s));
 }
 function fallbackCopy(s){ var ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try{ ok = document.execCommand('copy'); }catch(e){} ta.remove(); return ok; }
 function unlock(){
-  var k = ($('licKey').value || '').trim(), note = $('licNote'), btn = $('btnLic'); if(!k){ note.textContent = 'Enter the email you paid with, or your gift code.'; return; }
+  var k = ($('licKey').value || '').trim(), note = $('licNote'), btn = $('btnLic'); if(!btn || btn.disabled) return; if(!k){ note.textContent = 'Enter the email you paid with, or your gift code.'; return; }
   btn.disabled = true; note.textContent = 'Checking…';
   if(k.indexOf('@') < 0){
     checkGift(k).then(function(ok){ btn.disabled = false;
@@ -1397,9 +1403,12 @@ function unlock(){
   }, function(){ btn.disabled = false; track('unlock-fail'); gcPlain('unlock-fail-net'); note.textContent = 'Could not check right now. Check your connection and try again in a few minutes.'; });
 }
 if('IntersectionObserver' in window){
-  var BOUGHT = /[?&]bought=1/.test(location.search);
-  var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting && !isPro() && !BOUGHT) whenHuman(function(){ trackOnce('pro-view'); }); }); }, {threshold:0.5});
-  setTimeout(function(){ io.observe($('proSec')); }, 1500);
+  var BOUGHT = /[?&]bought=1/.test(location.search), ioSeen = false;
+  var io = new IntersectionObserver(function(es){ es.forEach(function(en){
+    if(ioSeen || isPro() || BOUGHT){ io.disconnect(); return; }
+    if(en.isIntersecting){ ioSeen = true; io.disconnect(); whenHuman(function(){ trackOnce('pro-view'); }); }
+  }); }, {threshold:0.5});
+  setTimeout(function(){ if(!isPro() && !BOUGHT && !ioSeen) io.observe($('proSec')); }, 1500);
 }
 window.addEventListener('storage', function(e){
   if(e.key === KEY){ if(S.example){ SAVED = tidy(lsGet(KEY, null)) || SAVED; return; } if(load()) redraw(renderAll); }
@@ -1411,7 +1420,7 @@ var had = load();
 var lastSeen = +lsGet('pb.seen', 0); lsSet('pb.seen', Date.now());
 if(had && S.boards.length){ started = true; if(lastSeen && Date.now() - lastSeen > 6 * 3600e3) whenHuman(function(){ trackOnce('return-visit'); }); }
 try{ renderAll(); }catch(err){ try{ localStorage.setItem('pb.v1.broken', localStorage.getItem(KEY) || ''); }catch(e){} S = blank(); try{ renderAll(); }catch(e){} toast('Your saved data couldn\'t be read; it was put aside and the page started fresh'); }
-if(GC_CODE && !SKIP){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SRC === 'selftest') gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}'); document.head.appendChild(gs); }
+if(GC_CODE && !SKIP){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SRC === 'selftest') gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}'); gs.onload = function(){ GC_WAIT = 0; if(GCQ.length && !GCBUSY){ GCBUSY = true; setTimeout(gcDrain, 0); } }; document.head.appendChild(gs); }
 (function(){
   var q = new URLSearchParams(location.search), via = cleanVia(q.get('via')), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   if(via.indexOf('selftest') === 0){ gcCount('via-' + via); Object.keys(FUNNEL_EV).forEach(function(n){ gcCount(n + '.' + via); }); return; }
@@ -1441,8 +1450,8 @@ if(GC_CODE && !SKIP){ var gs = document.createElement('script'); gs.async = true
     try{ if((get(K) || {}).v === m[1]) localStorage.removeItem(K); }catch(e){}
   }
   if(src()) try{
-    var ac = new AbortController(); setTimeout(function(){ ac.abort(); }, 3000);
-    fetch('https://samsbench.com/data/paid.json', {signal: ac.signal}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ table = j; }).catch(function(){});
+    var ac = new AbortController(), abt = setTimeout(function(){ ac.abort(); }, 3000);
+    fetch('https://samsbench.com/data/paid.json', {signal: ac.signal}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ clearTimeout(abt); table = j; }).catch(function(){ clearTimeout(abt); });
   }catch(e){}
   function swap(e){ try{
     var a = e.button !== 2 && e.target.closest('a'), x = src(), r, was;
