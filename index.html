@@ -42,19 +42,25 @@ h1{font-family:var(--head);font-weight:700;font-size:clamp(44px,8vw,78px);line-h
 h1 .rev{display:inline-block;font-family:var(--mono);font-size:13px;letter-spacing:.5px;border:1.5px solid var(--silk);padding:2px 6px;margin-left:10px;vertical-align:top;transform:translateY(8px);text-transform:none}
 .lede{margin:0;font-size:18px;color:var(--silk);max-width:52ch}
 .toprow{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:100;background:var(--pad);color:var(--ink);font-weight:700;padding:12px 16px;border:2px solid var(--ink);border-radius:0 0 6px 0;text-decoration:none}
+.skip-link:focus{left:0;top:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--ink);background:var(--paper);border-radius:4px;padding:9px 15px;font-weight:700;cursor:pointer;text-decoration:none;line-height:1.2;min-height:44px;color:var(--ink)}
 .btn:hover{background:#fff}
 .btn.gold{background:var(--pad);border-color:var(--ink)}
 .btn.gold:hover{background:#e7bd57}
 .btn.dark{background:var(--ink);color:var(--silk)}
+.btn.dark:hover{background:#24352c;color:#fff}
 .btn.small{padding:5px 10px;font-size:14px;min-height:36px;font-weight:600}
-.btn[disabled]{background:var(--paper2);color:var(--ink2);border-style:dashed;border-color:var(--line);cursor:not-allowed}
-.parts-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px}
+.btn[disabled],.btn[disabled]:hover{background:var(--paper2);color:var(--ink2);border-style:dashed;border-color:var(--line);cursor:not-allowed}
+.parts-wrap{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px}
 .parts-wrap table.parts{margin-top:0}
 .offboard{margin:12px 0 0;padding:8px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--paper2);font-size:14px}
-.pro .free-note{font-size:14.5px;margin:6px 0 10px;color:#d6e3da}
-.pro .trust-note{font-size:13.5px;margin:8px 0 0;color:#d6e3da}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:3px solid var(--pad);outline-offset:2px}
+.pro .free-note{font-size:14.5px;margin:6px 0 10px;color:#e6efe9}
+.pro .trust-note{font-size:13.5px;margin:8px 0 0;color:#e6efe9}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header.top :focus-visible,.pro :focus-visible,footer :focus-visible,.toast :focus-visible,.btn.dark:focus-visible{outline-color:var(--pad)}
+#fileRestore:focus-visible + label.btn{outline:3px solid var(--pad);outline-offset:2px}
 .top .btn{border-color:var(--silk)}
 .exbar{display:none;background:var(--pad);color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:10px 14px;margin:12px 0;align-items:center;gap:12px;flex-wrap:wrap}
 .exbar.on{display:flex}
@@ -93,6 +99,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .qty input{width:56px;text-align:center;min-height:36px;padding:4px}
 .qty span{font-weight:700;font-size:14px}
 .iconbtn{border:2px solid var(--ink2);background:#fff;border-radius:4px;width:38px;height:38px;cursor:pointer;font-weight:800;font-size:18px;line-height:1}
+.iconbtn.sm{width:32px;height:32px;font-size:16px}
 .board .bb{padding:10px 12px 12px}
 .board .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;align-items:center}
 .chip{display:inline-block;border-radius:3px;padding:1px 7px;font-weight:700;font-size:13.5px;border:1.5px solid}
@@ -157,10 +164,12 @@ table.ord .tag{font-size:12px;font-weight:700;color:var(--amber);display:block}
 .pro h2{font-family:var(--head);text-transform:uppercase;font-weight:700;font-size:28px;margin:0 0 6px;color:var(--pad)}
 .pro a{color:var(--silk)}
 .pro ul{margin:8px 0 12px;padding-left:20px}
-.pro .plans{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
-.pro .plan{border:2px solid var(--silk);border-radius:4px;padding:12px;flex:1 1 220px}
-.pro .plan b{font-family:var(--head);font-size:26px;display:block}
-.pro .btn{background:var(--pad);color:var(--ink);border-color:var(--pad);margin-top:8px}
+.pro .plans{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.pro .plan{border:2px solid var(--pad);background:rgba(255,253,246,.04);border-radius:6px;padding:16px;flex:1 1 260px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pro .plan b{font-family:var(--head);font-size:28px;line-height:1.05;display:block;color:var(--silk)}
+.pro .plan .plan-sub{margin:0;font-size:15.5px;color:#e6efe9}
+.pro .btn{background:var(--pad);color:var(--ink);border-color:var(--pad);margin-top:6px;padding:11px 20px;font-size:16.5px;min-height:46px}
+.pro .btn:hover{background:#e7bd57;border-color:#e7bd57;color:var(--ink)}
 .pro input{background:#fff;color:var(--ink)}
 .pro .prorow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .pro .prorow > div{flex:1 1 260px}
@@ -183,11 +192,21 @@ footer .btn{border-color:var(--silk)}
   header.top{grid-template-columns:1fr}
   .ordwrap{grid-template-columns:1fr}
 }
+@media (max-width:760px){
+  .btn.small{min-height:44px;padding:8px 14px}
+  .qty button,.iconbtn,.iconbtn.sm{width:44px;height:44px}
+  .qty input,table.parts td input,table.parts td select{min-height:44px}
+  .bin .r{grid-template-columns:minmax(0,1fr) 82px 44px}
+  .bin .r input{min-height:44px}
+  .bin .r .x{width:44px;height:44px}
+  .linkbtn{display:inline-block;padding:10px 2px}
+  footer a{display:inline-block;padding:12px 2px}
+}
 @media (max-width:560px){
   .board .bh{grid-template-columns:minmax(0,1fr) auto}
   .board .bh .del{grid-row:1;grid-column:2}
   .board .bh .qty{grid-column:1 / -1}
-  .board .bh input.nm{font-size:16px}
+  .board .bh input.nm{font-size:16px;min-height:44px}
   table.ord .hide-s{display:none}
   .box{box-shadow:0 0 0 3px var(--silk), 0 0 0 5px var(--ink)}
   .box > .bd{padding:12px 10px 14px}
@@ -195,7 +214,7 @@ footer .btn{border-color:var(--silk)}
 }
 @media print{
   body{background:#fff}
-  body > .wrap, .toast{display:none !important}
+  body > .wrap, .toast, .skip-link{display:none !important}
   #printSheet{display:block;font-family:var(--sans);color:#000}
   #printSheet table{width:100%;border-collapse:collapse;font-size:12px}
   #printSheet tr{page-break-inside:avoid;break-inside:avoid}
@@ -206,6 +225,7 @@ footer .btn{border-color:var(--silk)}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <div class="wrap">
 <header class="top">
   <div><h1>Pedal BOM<span class="rev">rev A</span></h1></div>
@@ -214,14 +234,15 @@ footer .btn{border-color:var(--silk)}
     <div class="toprow"><button class="btn gold" type="button" id="btnExample">Try it with two example boards</button></div>
   </div>
 </header>
-<div class="exbar" id="exbar"><span><b>Viewing realistic sample</b> (2 boards + sample drawers). Nothing here overwrites your own boards.</span><button class="btn small" type="button" id="btnLeaveEx">Clear sample / start mine</button></div>
+<main id="main" tabindex="-1">
+<div class="exbar" id="exbar" role="status" aria-live="polite"><span><b>Viewing realistic sample</b> (2 boards + sample drawers). Nothing here overwrites your own boards.</span><button class="btn small" type="button" id="btnLeaveEx">Clear sample / start mine</button></div>
 
-<section class="box" id="secBoards">
-  <div class="hd"><span class="ref">U1</span><h2>Boards you're building</h2><p>PedalPCB, Aion FX, Mad Bean, Effects Layouts and most other build docs with a parts list. Set how many of each you're building.</p></div>
+<section class="box" id="secBoards" aria-labelledby="hBoards">
+  <div class="hd"><span class="ref" aria-hidden="true">U1</span><h2 id="hBoards">Boards you're building</h2><p>PedalPCB, Aion FX, Mad Bean, Effects Layouts and most other build docs with a parts list. Set how many of each you're building.</p></div>
   <div class="bd">
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add build doc PDFs"><b>Drop build-doc PDFs here</b>or tap to pick them. Several at once is fine.<span class="small">The PDF is read in this browser. It isn't uploaded anywhere.</span></div>
     <input type="file" id="filePdf" accept=".pdf,application/pdf" multiple hidden>
-    <p class="note">No PDF? <button type="button" class="linkbtn" id="btnPasteOpen">Paste a parts list instead</button> (from a product page, a forum post, or a PDF you can't open here).</p>
+    <p class="note">No PDF? <button type="button" class="linkbtn" id="btnPasteOpen" aria-controls="pasteBox">Paste a parts list instead</button> (from a product page, a forum post, or a PDF you can't open here).</p>
     <div class="pastebox" id="pasteBox" hidden>
       <div class="two"><div><label class="f" for="pasteName">Board name</label><input type="text" id="pasteName" placeholder="e.g. Blue Breaker"></div><div><label class="f" for="pasteQty">How many</label><input type="number" id="pasteQty" min="1" max="50" value="1"></div></div>
       <label class="f" for="pasteText">Parts list, one part per line (R1 10K, C3 100n film, IC1 TL072, VOLUME A100K …)</label>
@@ -232,31 +253,32 @@ footer .btn{border-color:var(--silk)}
   </div>
 </section>
 
-<section class="box" id="secStock">
-  <div class="hd"><span class="ref">U2</span><h2>Already in your drawers</h2><p>Whatever you list here comes off the order. It updates itself when you mark an order received or a board built.</p></div>
+<section class="box" id="secStock" aria-labelledby="hStock">
+  <div class="hd"><span class="ref" aria-hidden="true">U2</span><h2 id="hStock">Already in your drawers</h2><p>Whatever you list here comes off the order. It updates itself when you mark an order received or a board built.</p></div>
   <div class="bd">
     <div id="stock"></div>
-    <div class="bactions"><button class="btn" type="button" id="btnStockOpen">+ Add parts you have</button></div>
+    <div class="bactions"><button class="btn" type="button" id="btnStockOpen" aria-controls="stockBox">+ Add parts you have</button></div>
     <div class="pastebox" id="stockBox" hidden>
       <label class="f" for="stockText">One part and its count per line. A pasted Tayda order works too (lines with A-numbers and quantities).</label>
       <textarea id="stockText" spellcheck="false" placeholder="10k 25&#10;100n film 8&#10;47p ceramic 10&#10;1N914 40&#10;TL072 3&#10;B100K 2"></textarea>
       <div class="bactions"><button class="btn dark" type="button" id="btnStockRead">Read it</button><button class="btn" type="button" id="btnStockCancel">Cancel</button></div>
-      <div class="prev" id="stockPrev" hidden></div>
+      <div class="prev" id="stockPrev" aria-live="polite" hidden></div>
     </div>
   </div>
 </section>
 
-<section class="box" id="secOrder">
-  <div class="hd"><span class="ref">U3</span><h2>What to order</h2></div>
+<section class="box" id="secOrder" aria-labelledby="hOrder">
+  <div class="hd"><span class="ref" aria-hidden="true">U3</span><h2 id="hOrder">What to order</h2></div>
   <div class="bd"><div id="order"></div></div>
 </section>
 
 <section class="pro" id="proSec" aria-label="Pedal BOM Pro"></section>
 
-<div class="share" id="shareBox"><p>Know someone with a drawer full of half-started boards, or a forum thread full of group-buy orders? Send them the link.</p><button class="btn" type="button" id="btnShare">Copy the link</button></div>
+<section class="share" id="shareBox" aria-label="Share Pedal BOM"><p>Know someone with a drawer full of half-started boards, or a forum thread full of group-buy orders? Send them the link.</p><button class="btn" type="button" id="btnShare">Copy the link</button></section>
+</main>
 
 <footer>
-  <p>Your boards and drawers stay in this browser (never uploaded). Anonymous usage clicks use GoatCounter; Pro email/gift checks contact our verification server. <button class="btn small" type="button" id="btnBackup">Save a backup file</button> <label class="btn small" for="fileRestore" style="display:inline-flex">Restore from a file</label><input type="file" id="fileRestore" accept=".json,application/json" hidden></p>
+  <p>Your boards and drawers stay in this browser (never uploaded). Anonymous usage clicks use GoatCounter; Pro email/gift checks contact our verification server. <button class="btn small" type="button" id="btnBackup">Save a backup file</button> <input type="file" id="fileRestore" accept=".json,application/json" class="sr-only"><label class="btn small" for="fileRestore" style="display:inline-flex">Restore from a file</label></p>
   <p>Tayda part numbers: <a href="https://github.com/reghartner/bommer">bommer</a>'s community list (ISC licence), verified against taydaelectronics.com on <span id="skuDate">Dec 4, 2026</span>. Not affiliated with Tayda, PedalPCB, Aion FX or Mad Bean.</p>
   <p>Made by Sam · <a href="https://samsbench.com/?via=pb-footer">All tools at samsbench.com</a>, small tools for small shops.</p>
   <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
@@ -1075,21 +1097,21 @@ function renderBoards(){
         + b.check.map(function(c, k){ return '<li><span class="mono">' + esc(c.ref) + '</span> ' + esc(c.val) + (c.diagram ? ' <i>(only on a diagram page)</i>' : '') + ' <button class="btn small" type="button" data-act="chkAdd" data-k="' + k + '">Add as a part</button> <button class="btn small" type="button" data-act="chkDrop" data-k="' + k + '">Ignore</button></li>'; }).join('')
         + '</ul></div>';
     }
-    h += '<div class="bactions"><button class="btn small" type="button" data-act="toggleParts">' + (b.open ? 'Hide the parts' : 'See and fix the parts') + '</button>'
+    h += '<div class="bactions"><button class="btn small" type="button" data-act="toggleParts" aria-expanded="' + (b.open ? 'true' : 'false') + '">' + (b.open ? 'Hide the parts' : 'See and fix the parts') + '</button>'
       + (b.qty ? '<button class="btn small" type="button" data-act="built">I built one</button>' : '') + '</div>';
     if(b.open) h += partsTable(b);
     return h + '</div></div>';
   }).join('');
 }
 function partsTable(b){
-  return '<div class="parts-wrap"><table class="parts"><thead><tr><th>Where</th><th>Value</th><th>Type</th><th>Qty</th><th>Use</th><th></th></tr></thead><tbody>'
+  return '<div class="parts-wrap"><table class="parts"><thead><tr><th scope="col">Where</th><th scope="col">Value</th><th scope="col">Type</th><th scope="col">Qty</th><th scope="col">Use</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead><tbody>'
     + b.parts.map(function(p, k){
       return '<tr class="' + (p.off ? 'off' : '') + '" data-p="' + k + '"><td class="mono">' + esc(p.ref || '—') + '</td>'
         + '<td><input type="text" data-f="pval" value="' + esc(p.raw || p.label) + '" aria-label="Value"></td>'
         + '<td>' + catSelect(p.cat, 'data-f="pcat" aria-label="Type"') + (p.guessed ? '<span class="bad" title="The doc didn\'t say which kind; we guessed from the value">guessed</span>' : '') + '</td>'
         + '<td><input type="number" data-f="pn" min="1" max="500" value="' + p.n + '" style="width:64px" aria-label="Quantity"></td>'
         + '<td><input type="checkbox" data-f="pon"' + (p.off ? '' : ' checked') + ' aria-label="Include in the order"></td>'
-        + '<td><button class="iconbtn" type="button" data-act="delPart" aria-label="Remove part" style="width:32px;height:32px;font-size:16px">×</button></td></tr>';
+        + '<td><button class="iconbtn sm" type="button" data-act="delPart" aria-label="Remove ' + esc(p.ref || p.label) + '">×</button></td></tr>';
     }).join('')
     + '</tbody></table></div><div class="bactions"><button class="btn small" type="button" data-act="addPart">+ Add a part</button></div>';
 }
@@ -1121,7 +1143,7 @@ function renderStock(){
     + '<div class="stockgrid">' + PB.CATS.filter(function(c){ return groups[c]; }).map(function(c){
       var g = groups[c].sort(function(a, b){ return sortKey(a.s) - sortKey(b.s) || (a.s.key < b.s.key ? -1 : 1); });
       return '<div class="bin"><h3>' + esc(PB.CAT_NAME[c]) + '</h3>' + g.map(function(x){
-        return '<div class="r" data-s="' + x.i + '"><span class="v">' + esc(x.s.label) + '</span><input type="number" min="0" max="99999" data-f="sq" value="' + x.s.qty + '" aria-label="How many ' + esc(x.s.label) + '"><button class="x" type="button" data-act="delStock" aria-label="Remove">×</button></div>';
+        return '<div class="r" data-s="' + x.i + '"><span class="v">' + esc(x.s.label) + '</span><input type="number" min="0" max="99999" data-f="sq" value="' + x.s.qty + '" aria-label="How many ' + esc(x.s.label) + '"><button class="x" type="button" data-act="delStock" aria-label="Remove ' + esc(x.s.label) + ' from drawers">×</button></div>';
       }).join('') + '</div>';
     }).join('') + '</div>';
 }
@@ -1161,9 +1183,9 @@ function renderOrder(){
   if(buy.length && !S.example) trackEver('order-shown');
   var stockOver = !isPro() && !S.example && S.stock.length > FREE_STOCK;
   var h = (stockOver ? '<p class="note" style="margin:0 0 10px;color:var(--red);font-weight:700">Note: Free deducts your first ' + FREE_STOCK + ' drawer lines (' + S.stock.length + ' saved). <a href="#proSec">Unlock Pro</a> to subtract every drawer line.</p>' : '')
-    + '<p class="sumline">' + (buy.length ? '<b>' + pieces + '</b> ' + plural(pieces, 'part') + ' to buy, ' + buy.length + ' ' + plural(buy.length, 'value') : '<b>Nothing to buy.</b> Your drawers cover every part') + ' for ' + act.map(function(b){ return (b.qty > 1 ? b.qty + ' × ' : '') + esc(b.name); }).join(', ') + '.'
+    + '<p class="sumline" role="status" aria-live="polite">' + (buy.length ? '<b>' + pieces + '</b> ' + plural(pieces, 'part') + ' to buy, ' + buy.length + ' ' + plural(buy.length, 'value') : '<b>Nothing to buy.</b> Your drawers cover every part') + ' for ' + act.map(function(b){ return (b.qty > 1 ? b.qty + ' × ' : '') + esc(b.name); }).join(', ') + '.'
     + (covered ? ' ' + covered + ' ' + plural(covered, 'value') + ' come out of your drawers.' : '') + '</p>';
-  h += '<div class="ordwrap"><div class="sheet"><table class="ord"><thead><tr><th>Value</th><th class="num hide-s">Need</th><th class="num hide-s">Have</th><th class="num">Buy</th><th>Tayda #</th></tr></thead><tbody>';
+  h += '<div class="ordwrap"><div class="sheet"><table class="ord"><thead><tr><th scope="col">Value</th><th scope="col" class="num hide-s">Need</th><th scope="col" class="num hide-s">Have</th><th scope="col" class="num">Buy</th><th scope="col">Tayda #</th></tr></thead><tbody>';
   var cat = '';
   rows.forEach(function(r){
     if(r.cat !== cat){ cat = r.cat; h += '<tr class="cat"><td colspan="5">' + esc(PB.CAT_NAME[cat]) + '</td></tr>'; }
@@ -1198,7 +1220,7 @@ function costLine(buy){
 function renderPrint(){
   var rows = lastRows, act = activeBoards();
   $('printSheet').innerHTML = '<h1>Pedal BOM · ' + esc(niceDate(todayStr())) + '</h1><p>' + act.map(function(b){ return (b.qty > 1 ? b.qty + ' × ' : '') + esc(b.name); }).join(', ') + '</p>'
-    + '<table><thead><tr><th></th><th>Type</th><th>Value</th><th>Need</th><th>Have</th><th>Buy</th><th>Tayda #</th><th>Used in</th></tr></thead><tbody>'
+    + '<table><thead><tr><th scope="col">Done</th><th scope="col">Type</th><th scope="col">Value</th><th scope="col">Need</th><th scope="col">Have</th><th scope="col">Buy</th><th scope="col">Tayda #</th><th scope="col">Used in</th></tr></thead><tbody>'
     + rows.map(function(r){ return '<tr><td class="chk">☐</td><td>' + esc(PB.CAT_ONE[r.cat]) + '</td><td>' + esc(r.label) + '</td><td>' + r.need + '</td><td>' + (r.have || '') + '</td><td><b>' + (r.buy || '') + '</b></td><td>' + esc(r.buy ? r.sku : '') + '</td><td>' + esc(Object.keys(r.boards).join(', ')) + '</td></tr>'; }).join('')
     + '</tbody></table>' + (isPro() ? '' : '<p style="font-size:11px">samsbench.com/pedal-bom</p>');
 }
@@ -1212,7 +1234,7 @@ function renderPro(){
     + '<p class="free-note"><b>Free forever:</b> merge up to ' + FREE_BOARDS + ' boards, keep ' + FREE_STOCK + ' drawer lines, import PDFs or pasted lists, copy Tayda Quick Order, CSV &amp; print, JSON backup.</p>'
     + '<ul><li>Merge every board you\'re building into one order (free merges ' + FREE_BOARDS + ')</li><li>Keep your whole parts stash in the drawers (free counts ' + FREE_STOCK + ' lines)</li><li>Print the list without our footer</li></ul>'
     + '<div class="plans">'
-    + '<div class="plan"><b>First month free</b>Then ' + PRICE + ' a month. Cancel any time.' + (u ? '<br><a class="btn" data-buy="month" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">Start the free month</a>' : '<br><b style="font-size:16px">Checkout opens soon.</b>') + '<p class="trust-note">Secure checkout by Whop · Cancel any time · 30-day refund guarantee</p></div>'
+    + '<div class="plan"><b>First month free</b><p class="plan-sub">Then ' + PRICE + ' a month. Cancel any time.</p>' + (u ? '<a class="btn" data-buy="month" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">Start the free month</a>' : '<b style="font-size:16px">Checkout opens soon.</b>') + '<p class="trust-note">Secure checkout by Whop · Cancel any time · 30-day refund guarantee</p></div>'
     + '</div>'
     + '<div class="prorow"><div><label class="f" for="licKey">Got a gift code, or already bought? Enter the code, or the email you paid with</label><input type="text" id="licKey" autocomplete="email" spellcheck="false" placeholder="you@example.com or GIFT-CODE"></div><div style="flex:0"><button class="btn" type="button" id="btnLic">Unlock Pro</button></div></div><p class="note" id="licNote" aria-live="polite"></p>';
 }
