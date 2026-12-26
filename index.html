@@ -12,6 +12,7 @@
 <meta property="og:url" content="https://samsbench.com/pedal-bom/">
 <meta property="og:image" content="https://samsbench.com/pedal-bom/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e4a33'/%3E%3Ccircle cx='8' cy='16' r='3.5' fill='none' stroke='%23d9ad45' stroke-width='2.5'/%3E%3Ccircle cx='24' cy='16' r='3.5' fill='none' stroke='%23d9ad45' stroke-width='2.5'/%3E%3Cpath d='M11.5 16h9' stroke='%23f5f2e7' stroke-width='2.5'/%3E%3Crect x='13' y='11' width='6' height='10' rx='1.5' fill='%23d9ad45'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -47,7 +48,12 @@ h1 .rev{display:inline-block;font-family:var(--mono);font-size:13px;letter-spaci
 .btn.gold:hover{background:#e7bd57}
 .btn.dark{background:var(--ink);color:var(--silk)}
 .btn.small{padding:5px 10px;font-size:14px;min-height:36px;font-weight:600}
-.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn[disabled]{background:var(--paper2);color:var(--ink2);border-style:dashed;border-color:var(--line);cursor:not-allowed}
+.parts-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px}
+.parts-wrap table.parts{margin-top:0}
+.offboard{margin:12px 0 0;padding:8px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--paper2);font-size:14px}
+.pro .free-note{font-size:14.5px;margin:6px 0 10px;color:#d6e3da}
+.pro .trust-note{font-size:13.5px;margin:8px 0 0;color:#d6e3da}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:3px solid var(--pad);outline-offset:2px}
 .top .btn{border-color:var(--silk)}
 .exbar{display:none;background:var(--pad);color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:10px 14px;margin:12px 0;align-items:center;gap:12px;flex-wrap:wrap}
@@ -163,7 +169,9 @@ table.ord .tag{font-size:12px;font-weight:700;color:var(--amber);display:block}
 .pro p.on{font-size:17px}
 .share{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .share p{margin:0;max-width:60ch}
-footer{color:var(--silk);font-size:15px;margin-top:22px}
+footer{color:var(--silk);font-size:15px;margin-top:22px;background:rgba(14,74,51,.94);border:1.5px solid var(--trace);border-radius:6px;padding:14px 16px}
+footer p:first-child{margin-top:0}
+footer p:last-child{margin-bottom:0}
 footer a{color:var(--silk)}
 footer .btn{border-color:var(--silk)}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(150%);background:var(--ink);color:var(--silk);border:2px solid var(--pad);padding:10px 16px;border-radius:4px;font-weight:600;transition:transform .2s;z-index:50;max-width:calc(100% - 32px)}
@@ -183,14 +191,16 @@ footer .btn{border-color:var(--silk)}
   table.ord .hide-s{display:none}
   .box{box-shadow:0 0 0 3px var(--silk), 0 0 0 5px var(--ink)}
   .box > .bd{padding:12px 10px 14px}
-  table.parts .hide-s{display:none}
+  .parts-wrap table.parts{min-width:460px}
 }
 @media print{
   body{background:#fff}
   body > .wrap, .toast{display:none !important}
   #printSheet{display:block;font-family:var(--sans);color:#000}
   #printSheet table{width:100%;border-collapse:collapse;font-size:12px}
+  #printSheet tr{page-break-inside:avoid;break-inside:avoid}
   #printSheet td,#printSheet th{border-bottom:1px solid #999;padding:3px 4px;text-align:left}
+  #printSheet td.chk{width:22px;text-align:center}
   #printSheet h1{font-size:20px;margin:0 0 4px}
 }
 </style>
@@ -204,7 +214,7 @@ footer .btn{border-color:var(--silk)}
     <div class="toprow"><button class="btn gold" type="button" id="btnExample">Try it with two example boards</button></div>
   </div>
 </header>
-<div class="exbar" id="exbar"><span><b>This is an example.</b> Nothing you change here is saved.</span><button class="btn small" type="button" id="btnLeaveEx">Back to my own</button></div>
+<div class="exbar" id="exbar"><span><b>Viewing realistic sample</b> (2 boards + sample drawers). Nothing here overwrites your own boards.</span><button class="btn small" type="button" id="btnLeaveEx">Clear sample / start mine</button></div>
 
 <section class="box" id="secBoards">
   <div class="hd"><span class="ref">U1</span><h2>Boards you're building</h2><p>PedalPCB, Aion FX, Mad Bean, Effects Layouts and most other build docs with a parts list. Set how many of each you're building.</p></div>
@@ -246,16 +256,17 @@ footer .btn{border-color:var(--silk)}
 <div class="share" id="shareBox"><p>Know someone with a drawer full of half-started boards, or a forum thread full of group-buy orders? Send them the link.</p><button class="btn" type="button" id="btnShare">Copy the link</button></div>
 
 <footer>
-  <p>Your boards and drawers stay in this browser. Nothing is sent anywhere. <button class="btn small" type="button" id="btnBackup">Save a backup file</button> <label class="btn small" for="fileRestore" style="display:inline-flex">Restore from a file</label><input type="file" id="fileRestore" accept=".json,application/json" hidden></p>
-  <p>Tayda part numbers: <a href="https://github.com/reghartner/bommer">bommer</a>'s community list (ISC licence), checked against taydaelectronics.com on <span id="skuDate">Dec 4, 2026</span>. Not affiliated with Tayda, PedalPCB, Aion FX or Mad Bean.</p>
-  <p>Made by Sam at <a href="https://samsbench.com/?via=pb-footer">samsbench.com</a>, small tools for small shops.</p>
+  <p>Your boards and drawers stay in this browser (never uploaded). Anonymous usage clicks use GoatCounter; Pro email/gift checks contact our verification server. <button class="btn small" type="button" id="btnBackup">Save a backup file</button> <label class="btn small" for="fileRestore" style="display:inline-flex">Restore from a file</label><input type="file" id="fileRestore" accept=".json,application/json" hidden></p>
+  <p>Tayda part numbers: <a href="https://github.com/reghartner/bommer">bommer</a>'s community list (ISC licence), verified against taydaelectronics.com on <span id="skuDate">Dec 4, 2026</span>. Not affiliated with Tayda, PedalPCB, Aion FX or Mad Bean.</p>
+  <p>Made by Sam · <a href="https://samsbench.com/?via=pb-footer">All tools at samsbench.com</a>, small tools for small shops.</p>
   <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
 </footer>
 </div>
 <div id="printSheet"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-window.PEDAL_SKUS = {};
+window.PEDAL_SKUS = {"ceramic":{"10p":"A-1341","15p":"A-1393","47p":"A-1352"},"film":{"0.033u":"A-1086","0.1u":"A-1087","1.5n":"A-699","1000p":"A-1089","10n":"A-1078","120n":"A-979","150n":"A-4134","15n":"A-985","1u":"A-8409","2.2u":"A-6500","2.7n":"A-4133","220n":"A-1174","27n":"A-982","39n":"A-4129","470n":"A-1173","47n":"A-1172","5.6n":"A-4121","56n":"A-4131","6.8n":"A-4105","68n":"A-1175","8.2n":"A-978","82n":"A-4132"},"resistor":{"0.47R":"A-2754","1.2K":"A-2201","1.5K":"A-2202","1.8K":"A-2340","100R":"A-2245","10M":"A-2287","10R":"A-2198","120K":"A-2209","12K":"A-2327","130K":"A-2352","150K":"A-2210","150R":"A-2199","15K":"A-2182","18K":"A-2207","2.2K":"A-2341","2.2M":"A-2610","2.7K":"A-2626","20K":"A-2339","220K":"A-2329","22K":"A-2284","22R":"A-2345","24K":"A-2771","27K":"A-2772","2M":"A-2609","3.3K":"A-2607","3.9K":"A-2312","330K":"A-2330","330R":"A-2325","33K":"A-2290","33R":"A-2286","390K":"A-2354","390R":"A-2315","4.7M":"A-2357","430K":"A-2779","43K":"A-2774","470K":"A-2180","470R":"A-2247","47R":"A-2190","5.1K":"A-2188","560R":"A-2282","56K":"A-2191","6.8K":"A-2328","680K":"A-2192","680R":"A-2281","68K":"A-2334","8.2K":"A-2337","820R":"A-2323","82K":"A-2338"}};
+window.PEDAL_PRICES = {"A-1078":0.04,"A-1086":0.04,"A-1087":0.05,"A-1089":0.03,"A-1172":0.04,"A-1173":0.07,"A-1174":0.05,"A-1175":0.04,"A-1341":0.02,"A-1352":0.02,"A-1393":0.02,"A-2180":0.015,"A-2182":0.015,"A-2188":0.015,"A-2190":0.015,"A-2191":0.015,"A-2192":0.015,"A-2198":0.015,"A-2199":0.015,"A-2201":0.015,"A-2202":0.015,"A-2207":0.015,"A-2209":0.015,"A-2210":0.015,"A-2245":0.015,"A-2247":0.015,"A-2281":0.015,"A-2282":0.015,"A-2284":0.015,"A-2286":0.015,"A-2287":0.015,"A-2290":0.015,"A-2312":0.015,"A-2315":0.015,"A-2323":0.015,"A-2325":0.015,"A-2327":0.015,"A-2328":0.015,"A-2329":0.015,"A-2330":0.015,"A-2334":0.015,"A-2337":0.015,"A-2338":0.015,"A-2339":0.015,"A-2340":0.015,"A-2341":0.015,"A-2345":0.015,"A-2352":0.015,"A-2354":0.015,"A-2357":0.015,"A-2607":0.015,"A-2609":0.015,"A-2610":0.015,"A-2626":0.015,"A-2754":0.015,"A-2771":0.015,"A-2772":0.015,"A-2774":0.015,"A-2779":0.015,"A-4105":0.03,"A-4121":0.03,"A-4129":0.04,"A-4131":0.04,"A-4132":0.04,"A-4133":0.04,"A-4134":0.05,"A-6500":1.28,"A-699":0.08,"A-8409":0.25,"A-978":0.03,"A-979":0.05,"A-982":0.04,"A-985":0.04};
 /* Pedal BOM core: build-doc text -> parts -> merged order. Shared by index.html (inlined by build.py) and node tests.
    No DOM here. Everything a test needs is on the exported object. */
 (function(root){
@@ -295,7 +306,9 @@ function trimNum(n){ var t = (Math.round(n * 1000) / 1000).toString(); return t;
 
 /* resistance text -> ohms (NaN if not a resistance). 4K7, 4.7k, 2M2, 100R, 1R5, 47Ω, 560 ohm, 100 */
 function ohms(t){
-  t = clean(t).replace(/\s*(ohms?|Ω|Ω)\s*$/i, 'R').replace(/\s+/g, '');
+  t = clean(t).replace(/\s*(1\/[248]|¼|⅛|½)\s*W\b.*$/i, '').replace(/\*+$/, '');
+  if(/[KkM]\s*\d*\s*(ohms?|Ω|Ω)$/i.test(t)) t = t.replace(/\s*(ohms?|Ω|Ω)$/i, '');   /* 10kΩ, 2k2 ohm: the multiplier is already there */
+  t = t.replace(/\s*(ohms?|Ω|Ω)\s*$/i, 'R').replace(/\s+/g, '');
   var m = /^(\d+(?:\.\d+)?)([RKM])(\d*)$/i.exec(t) || /^(\d+)()()$/.exec(t);
   if(!m) return NaN;
   var mult = {'': 1, r: 1, k: 1e3, m: 1e6}[m[2].toLowerCase()];
@@ -310,7 +323,7 @@ function ohmLabel(o){
 }
 /* capacitance text -> pF. 100n, 100nF, 4n7, 0.1uF, 4.7μ, 47p, 1u MLCC (extra words ignored by caller) */
 function pf(t){
-  t = clean(t).replace(/\s+/g, '');
+  t = clean(t).replace(/\s+/g, '').replace(/\*+$/, '').split('/')[0].replace(/^\./, '0.');
   if(/^\d+N\d{2,}/.test(t)) return NaN;   /* 1N914, 1N4001, 1N60: diodes, not 1.914nF */
   var m = new RegExp('^(\\d+(?:\\.\\d+)?)([pnu' + 'μµ' + '])(\\d*)F?$', 'i').exec(t);
   if(!m) return NaN;
@@ -328,27 +341,33 @@ function pfLabel(p){
 function potKey(t){
   t = clean(t);
   var dual = /dual|ganged|stereo/i.test(t);
-  var s = t.replace(/\(?\s*(dual|dual-ganged|ganged|stereo)[^)]*\)?/ig, '').replace(/\s+/g, '').toUpperCase();
-  var m = /^([ABCW])(\d+(?:\.\d+)?[KMR]?\d*)$/.exec(s) || null, taper = '', val = '';
+  /* "100K audio", "100k log" = A; "lin", "linear" = B; "rev log" = C */
+  var word = /\b(rev(erse)?\.?\s*log|anti-?log)\b/i.test(t) ? 'C' : /\b(audio|log)\b/i.test(t) ? 'A' : /\b(lin|linear)\b/i.test(t) ? 'B' : '';
+  var s = t.replace(/\(?\s*(dual|dual-ganged|ganged|stereo)[^)]*\)?/ig, '').replace(/\b(rev(erse)?\.?\s*log|anti-?log|audio|log|lin|linear|taper|pot(entiometer)?|gang)\b/ig, '').replace(/[\s-]+/g, '').toUpperCase();
+  /* a unit (K/M/R) is required: "1590B" and "125B" are enclosures, "100KB" is a pot */
+  var m = /^([ABCW])(\d+(?:\.\d+)?[KMR]\d*)$/.exec(s) || null, taper = '', val = '';
   if(m){ taper = m[1]; val = m[2]; }
-  else { m = /^(\d+(?:\.\d+)?[KMR]?\d*)([ABCW])$/.exec(s); if(!m) return null; taper = m[2]; val = m[1]; }
+  else if((m = /^(\d+(?:\.\d+)?[KMR]\d*)([ABCW])$/.exec(s))){ taper = m[2]; val = m[1]; }
+  else if(word && (m = /^(\d+(?:\.\d+)?[KMR]\d*)$/.exec(s))){ taper = word; val = m[1]; }
+  else return null;
   var o = ohms(val); if(!isFinite(o) || o < 100 || o > 1e7) return null;
   var lab = ohmLabel(o); if(/R$/.test(lab)) lab = lab; return taper + lab + (dual ? ' DUAL' : '');
 }
 
 /* ---------- part categories ---------- */
-var CATS = ['resistor', 'ceramic', 'film', 'electrolytic', 'tantalum', 'cap', 'diode', 'led', 'transistor', 'ic', 'pot', 'trimpot', 'switch', 'other'];
-var CAT_NAME = {resistor:'Resistors', ceramic:'Ceramic / MLCC caps', film:'Film caps', electrolytic:'Electrolytic caps', tantalum:'Tantalum caps', cap:'Capacitors (type not given)',
+var CATS = ['resistor', 'ceramic', 'film', 'electrolytic', 'bipolar', 'tantalum', 'cap', 'diode', 'led', 'transistor', 'ic', 'pot', 'trimpot', 'switch', 'other'];
+var CAT_NAME = {resistor:'Resistors', ceramic:'Ceramic / MLCC caps', film:'Film caps', electrolytic:'Electrolytic caps', bipolar:'Bipolar (non-polar) electrolytics', tantalum:'Tantalum caps', cap:'Capacitors (type not given)',
   diode:'Diodes', led:'LEDs', transistor:'Transistors', ic:'ICs', pot:'Pots', trimpot:'Trimpots', switch:'Switches', other:'Other'};
-var CAT_ONE = {resistor:'resistor', ceramic:'ceramic cap', film:'film cap', electrolytic:'electrolytic', tantalum:'tantalum cap', cap:'capacitor', diode:'diode', led:'LED',
+var CAT_ONE = {resistor:'resistor', ceramic:'ceramic cap', film:'film cap', electrolytic:'electrolytic', bipolar:'bipolar electrolytic', tantalum:'tantalum cap', cap:'capacitor', diode:'diode', led:'LED',
   transistor:'transistor', ic:'IC', pot:'pot', trimpot:'trimpot', switch:'switch', other:'part'};
 
 function capSub(typeText){
   var t = String(typeText || '').toLowerCase();
   if(/tant/.test(t)) return 'tantalum';
+  if(/bi-?polar|non-?polar|\bnp\b|\bbp\b/.test(t) && !/np0/.test(t)) return 'bipolar';
   if(/elec|alum|e-cap|ecap|polari[sz]ed/.test(t)) return 'electrolytic';
-  if(/mlcc|ceramic|disc|c0g|np0|cog/.test(t)) return 'ceramic';
-  if(/film|box|poly|mylar|wima|mkt|mks|metallized/.test(t)) return 'film';
+  if(/mlcc|ceramic|disc|c0g|np0|cog|x7r|x5r|y5v|\bmono/.test(t)) return 'ceramic';
+  if(/film|box|poly|mylar|wima|mkt|mks|metallized|pet\b|pp\b/.test(t)) return 'film';
   return '';
 }
 function guessCapSub(p){ return p < 1000 ? 'ceramic' : p < 1e6 ? 'film' : 'electrolytic'; }
@@ -359,6 +378,16 @@ function icKey(t){
   var s = clean(t).toUpperCase().replace(/\s+/g, '').replace(/\(.*$/, '');
   s = s.split('/')[0];
   if(!/^[A-Z]{0,5}\d{2,6}[A-Z0-9-]{0,6}$/.test(s) && !/^(FV-?1|PT2399|V\d{3,4}|OPA\d+)$/.test(s)) return null;
+  return canonIc(s);
+}
+/* one key per chip: package suffixes go (TL072CP = TL072, NE5532P = NE5532, CD4049UBE = CD4049), and the jellybean op-amps
+   that every maker sells under its own prefix become their number (JRC4558D = NJM4558 = 4558, UA741 = LM741 = 741) */
+var GENERIC = {'4558':1, '1458':1, '741':1, '358':1, '4559':1};
+function canonIc(s){
+  var m = /^([A-Z]{0,5})(\d{2,6})([A-Z]{0,4})$/.exec(s);
+  if(!m) return s;
+  if(GENERIC[m[2]]) return m[2];
+  if(/^(CP|CN|P|N|D|IP|BE|UBE|BCP|AP|AN|ACN|ACP|BP|IN|E|CE)$/.test(m[3]) || m[3] === '') return m[1] + m[2];
   return s;
 }
 /* transistor / diode part numbers: 2N5457, J201, BC109, AC127, 1N914, 1N5817, BS170, MPSA18, PN2222A */
@@ -367,14 +396,25 @@ function partNo(t){
   s = s.split(/\s*\/\s*|\s+OR\s+/)[0].replace(/\s+/g, '');
   if(!/^[A-Z0-9][A-Z0-9-]{1,14}$/.test(s) || !/\d/.test(s)) return null;
   if(/^(R|C|D|Q|IC|U|T|L|SW|VR|LED|TR|P)\d{1,2}[A-H]?$/.test(s)) return null;   /* "D7 | R8" on a schematic is two labels, not a part */
+  if(/^\d+(\.\d+)?[RKM]\d*$/.test(s) || isFinite(pf(s))) return null;   /* "T1 | 10k" is a trimmer, "D1 | 100n" a typo: neither is a part number */
   return s;
 }
 
+/* Mad Bean writes 4148 / 914 / 4001 / 5817 for 1N-diodes */
+function diodeNo(s){ if(!s) return s; if(/^(4148|914|4001|4002|4003|4004|4005|4006|4007|5817|5818|5819|34A|60|270)$/.test(s)) return '1N' + s; return s; }
+
 /* ---------- designators ---------- */
 /* R12, C3, D2, Q1, IC1, U2, CLR, RPD, LED, LED1, TRIM1, VR1, X1, SW1, POT1, CTRL1, plus a range: R1-R11, POT1 - 6, D1-2 */
-var REF = /^(CLR|RPD|LED\d*|LDR\d*|IC\d+|U\d+|TRIM\d*|TR\d+|VR\d+|RV\d+|POT\d+|CTRL\d+|SW\d+|S\d{1,2}|X\d{1,2}|Y\d{1,2}|L\d{1,2}|Z\d{1,2}|ZD\d+|R\d+|C\d+|D\d+|Q\d+|T\d{1,2}|J\d{1,2}|K\d{1,2})(?:\s*[-–]\s*([A-Z]{0,4})(\d+))?$/i;
+var REF = /^(CLR|RPD|LED[LR]|LED\d*|LDR\d*|XFM\d*|IC\d+|U\d+|TRIM\d*|TR\d+|VR\d+|RV\d+|POT\d+|CTRL\d+|SW\d+|S\d{1,2}|X\d{1,2}|Y\d{1,2}|L\d{1,2}|Z\d{1,2}|ZD\d+|R\d+|C\d+|D\d+|Q\d+|T\d{1,2}|J\d{1,2}|K\d{1,2})(?:\s*[-–]\s*([A-Z]{0,4})(\d+))?$/i;
 function refInfo(cell){
-  var c = clean(cell).replace(/\*+$/, '').trim(), m = REF.exec(c);
+  var c = clean(cell).replace(/\*+$/, '').trim();
+  if(/[,\/&]|\sand\s/i.test(c)){
+    var bits = c.split(/\s*(?:,|\/|&|\band\b)\s*/i).filter(Boolean), infos = bits.map(function(b){ return REF.exec(b) && refInfo(b); });
+    if(bits.length < 2 || infos.some(function(x){ return !x; }) || infos.some(function(x){ return x.cat !== infos[0].cat; })) return null;
+    var list = []; infos.forEach(function(x){ members(x).forEach(function(r){ list.push(r); }); });
+    return {ref:bits.join(','), base:infos[0].base, cat:infos[0].cat, n:list.length, list:list};
+  }
+  var m = REF.exec(c);
   if(!m) return null;
   var head = m[1].toUpperCase(), n = 1;
   if(m[3]){
@@ -384,7 +424,7 @@ function refInfo(cell){
   }
   var p = head.replace(/\d+$/, '');
   var cat = {R:'resistor', CLR:'resistor', RPD:'resistor', C:'cap', D:'diode', ZD:'diode', Z:'diode', LED:'led', Q:'transistor', T:'transistor', IC:'ic', U:'ic',
-    TRIM:'trimpot', TR:'trimpot', VR:'pot', RV:'pot', POT:'pot', CTRL:'pot', SW:'switch', S:'switch', X:'other', Y:'other', L:'other', LDR:'other', J:'other', K:'other'}[p];
+    TRIM:'trimpot', TR:'trimpot', LEDL:'resistor', LEDR:'resistor', XFM:'other', VR:'pot', RV:'pot', POT:'pot', CTRL:'pot', SW:'switch', S:'switch', X:'other', Y:'other', L:'other', LDR:'other', J:'other', K:'other'}[p];
   if(!cat) return null;
   return {ref:head + (m[3] ? '-' + m[3] : ''), base:head, cat:cat, n:n};
 }
@@ -401,6 +441,7 @@ function makePart(cat, val, typ){
     return {cat:'resistor', key:ohmLabel(o), label:ohmLabel(o)};
   }
   if(cat === 'cap'){
+    v = v.replace(/^\./, '0.');
     var mm = new RegExp('^(\\d+(?:\\.\\d+)?\\s?[pnu' + 'μµ' + ']\\d*F?)(?:\\s+(.*))?$', 'i').exec(v);
     if(!mm) return null;
     var p = pf(mm[1]); if(!isFinite(p) || p <= 0) return null;
@@ -416,7 +457,7 @@ function makePart(cat, val, typ){
       return {cat:'led', key:lk, label:'LED ' + lk};
     }
     var z = /(\d+(?:\.\d+)?)\s*v\s*zener/i.exec(both);
-    var pn = partNo(v);
+    var pn = diodeNo(partNo(v));
     if(!pn && z) return {cat:'diode', key:'ZENER ' + z[1] + 'V', label:z[1] + 'V zener'};
     if(!pn) return null;
     return {cat:'diode', key:pn, label:pn + (z ? ' (' + z[1] + 'V zener)' : /schottky/i.test(t) ? ' (Schottky)' : /germanium/i.test(both) ? ' (germanium)' : '')};
@@ -435,16 +476,30 @@ function makePart(cat, val, typ){
    Every "designator | value [| type]" pair on every line is a part. A designator seen twice in one doc counts once
    (docs repeat the parts list on a shopping-list page or a second layout). Named controls (VOLUME | A100K) are pots.
    If the doc has no designators at all, "value | qty" shopping-list rows are read instead. */
+function splitVal(v, out){
+  var rest = v.replace(/^(\d+(?:\.\d+)?)\s+(p|n|u|μ|µ|k|K|M|R|Ω|pF|nF|uF|μF|µF|ohms?)\b/, '$1$2'), sp = rest.indexOf(' ');
+  if(sp > 0 && !SWITCH.test(rest)){ out.push(rest.slice(0, sp)); out.push(rest.slice(sp + 1)); } else out.push(rest);
+}
 function cellsOf(line){
   var c = String(line || '').split(/\s*\|\s*|\t+|\s{3,}/).map(clean).filter(function(x){ return x !== ''; });
   /* "R1 10k" written in one cell (copied text, no table): split the designator off */
   var out = [];
   c.forEach(function(x){
     if(refInfo(x)){ out.push(x); return; }
-    var pm = /^([A-Za-z][A-Za-z0-9 .\/&'-]{1,15}?)\s+([ABCW]\s?\d+(?:\.\d+)?[KkMR]?\d*|\d+(?:\.\d+)?[kKM]?\d*[ABC])((?:\s+\(?(?:dual|stereo)[^)]*\)?)?)(?:\s+(.*))?$/i.exec(x);
-    if(pm && !refInfo(pm[1].split(' ')[0]) && isName(pm[1]) && potKey(pm[2] + pm[3])){ out.push(pm[1]); out.push(pm[2] + pm[3]); if(pm[4]) out.push(pm[4]); return; }
-    var m = /^([A-Za-z]{1,6}\d{0,3}(?:\s*[-–]\s*[A-Za-z]{0,4}\d+)?)[\s:=,]+([^(\s].*)$/.exec(x);
-    if(m && refInfo(m[1]) && /\d/.test(m[2]) && m[2].split(' ').length <= 6){
+    if(/^(LED|LDR|R|C|D|Q|IC)\s*,/i.test(x) && TYPEWORD.test(x)){ out.push(x); return; }   /* "LED, 5mm, green diffused" is a type, not a part */
+    /* "R8, R9, R10 4K7", "D3/D4 = 1N4148" */
+    var lm = /^((?:[A-Za-z]{1,4}\d{1,3}\s*(?:,|\/|&|\band\b)\s*)+[A-Za-z]{1,4}\d{1,3})\s*[:=-]?\s+(.+)$/i.exec(x);
+    if(lm && refInfo(lm[1])){ out.push(lm[1]); splitVal(lm[2], out); return; }
+    /* a named control: "VOLUME A100K", "Gain: B100K dual gang", "Volume 100K audio", "BLEND 50K-A" */
+    var words = x.split(' ');
+    for(var n = 1; n <= Math.min(3, words.length - 1); n++){
+      var name = words.slice(0, n).join(' ').replace(/[:=]$/, ''), tk = words.slice(n).filter(function(w){ return w !== ':' && w !== '='; });
+      if(!tk.length || !isName(name) || refInfo(words[0]) || /\b(a|an|the|in|of|fits?|with|for|to|is|and|on)$/i.test(name)) continue;
+      for(var k = Math.min(4, tk.length); k >= 1; k--){ var head = tk.slice(0, k).join(' '); if(potKey(head)){ out.push(name); out.push(head); if(k < tk.length) out.push(tk.slice(k).join(' ')); return; } }
+      if(/^\d+(\.\d+)?[kKMR]\d*$/.test(tk[0]) && /trim/i.test(x)){ out.push(name); out.push(tk.join(' ')); return; }   /* "XFMR TRIM 100k trimmer" */
+    }
+    var m = /^([A-Za-z]{1,6}\d{0,3}(?:\s*[-–]\s*[A-Za-z]{0,4}\d+)?)(?:\s+[-–:=]\s+|[\s:=,]+)([^(\s].*)$/.exec(x);
+    if(m && refInfo(m[1]) && (/\d/.test(m[2]) || SWITCH.test(m[2])) && m[2].split(' ').length <= 6){
       /* "R1 2M2 Resistor, 1/4W" / "C3 100 nF film": value is the first token (a number and its unit stay together), the rest is the type */
       var rest = m[2].replace(/^(\d+(?:\.\d+)?)\s+(p|n|u|μ|µ|k|K|M|R|Ω|pF|nF|uF|μF|µF|ohms?)\b/, '$1$2'), sp = rest.indexOf(' ');
       out.push(m[1]);
@@ -454,9 +509,10 @@ function cellsOf(line){
   });
   return out;
 }
-var TYPEWORD = /\b(red|green|yellow|blue|white|orange|amber|diffused|clear)\b|resistor|capacitor|cap\b|film|ceramic|mlcc|electrolytic|tantalum|diode|schottky|zener|op-?amp|transistor|jfet|mosfet|bjt|pot\b|potentiometer|dip\d|do-?\d+|to-?92|\d+(\.\d+)?\s?mm|1\/4w|1\/8w|metal|carbon/i;
+var TYPEWORD = /\b(red|green|yellow|blue|white|orange|amber|diffused|clear|tant|x7r|x5r|c0g|np0|wima|box|bipolar|np|ldr|trimmer|trim)\b|resistor|capacitor|cap\b|film|ceramic|mlcc|electroly|tantalum|diode|schottky|zener|op-?amp|transistor|jfet|mosfet|bjt|pot\b|poten|dip\d|do-?\d+|to-?92|\d+(\.\d+)?\s?mm|1\/4w|1\/8w|metal|carbon/i;
 
 function members(info){
+  if(info.list) return info.list;
   var m = /^([A-Z]+)(\d+)-(\d+)$/.exec(info.ref), out = [];
   if(!m) return [info.ref.toUpperCase()];
   for(var k = +m[2]; k <= +m[3]; k++) out.push(m[1] + k);
@@ -469,7 +525,7 @@ function glue(lines){
   var out = [];
   for(var i = 0; i < lines.length; i++){
     var l = clean(lines[i]);
-    if(refInfo(l) && i + 1 < lines.length && clean(lines[i + 1]) && !refInfo(clean(lines[i + 1]))){
+    if((refInfo(l) || (isName(l) && i + 1 < lines.length && isPotVal(clean(lines[i + 1])))) && i + 1 < lines.length && clean(lines[i + 1]) && !refInfo(clean(lines[i + 1]))){
       var row = l + ' | ' + clean(lines[i + 1]); i++;
       if(i + 1 < lines.length && TYPEWORD.test(lines[i + 1]) && !refInfo(clean(lines[i + 1])) && clean(lines[i + 1]).split(' ').length <= 6){ row += ' | ' + clean(lines[i + 1]); i++; }
       out.push(row);
@@ -480,10 +536,16 @@ function glue(lines){
 function parseDoc(text){
   var lines = glue(Array.isArray(text) ? text : String(text || '').split(/\r?\n/));
   var blocks = [[]], check = [];
+  /* a "Trimmers" / "Trim pots" heading anywhere: named NAME | 20k pairs are trimmers (Mad Bean, Aion) */
+  var trimDoc = lines.some(function(l){ return /(^|\|)\s*trim(mer)?s?\s*(pots?)?\s*(\||$)|(^|\|)\s*trimpots?\s*(\||$)/i.test(l); });
   function add(info, val, typ, raw){
     var v = clean(val);
     if(/^(omit(ted)?|n\/?a|none|-+|–|leave (it )?out|not used|do not (use|populate)|dnp|jumper|jumpered|wire)\b/i.test(v)) return;
-    var p = makePart(info.cat, val, typ || '');
+    var cat = info.cat;
+    if(/^T\d/.test(info.base) && isFinite(ohms(v.replace(/\s*trim.*$/i, '')))) cat = 'trimpot';   /* Mad Bean "T1 | 10k" */
+    if(cat === 'diode' && /^\(?([35]\s?mm)?\s*(red|green|yellow|blue|white|orange|amber|purple|pink|uv)\b/i.test(v)) cat = 'led';   /* "D2 | 5mm Yellow" */
+    var p = makePart(cat, val, typ || '');
+    if(p && p.cat === 'other' && typ) p.label = (p.label + ' ' + clean(typ)).slice(0, 50);
     if(!p){
       /* prose that happens to start with "T1:" or "IC3 pins..." is not a part; a short value we can't read is worth a look */
       if(v.split(' ').length <= 4 && !/^(pins?|sets?|is|are|the|and|will|to|on|for)\b/i.test(v)) check.push({ref:info.ref, raw:clean(raw), val:v, cat:info.cat});
@@ -498,7 +560,7 @@ function parseDoc(text){
       var info = refInfo(cells[i]);
       if(info && i + 1 < cells.length && (!refInfo(cells[i + 1]) || makePart(info.cat, cells[i + 1], ''))){
         var typ = '', j = i + 2;
-        if(j < cells.length && !refInfo(cells[j]) && TYPEWORD.test(cells[j]) && !isPotVal(cells[j])){ typ = cells[j]; j++; }
+        if(j < cells.length && !refInfo(cells[j]) && (TYPEWORD.test(cells[j]) || (info.cat === 'cap' && capSub(cells[j]))) && !isPotVal(cells[j])){ typ = cells[j]; j++; }
         if(j < cells.length && !refInfo(cells[j]) && /^(alternate|alt\.?|\*|note|see)/i.test(cells[j])) j++;
         add(info, cells[i + 1], typ, line); i = j; continue;
       }
@@ -509,7 +571,10 @@ function parseDoc(text){
         if(isPotVal(nv)) ncat = 'pot';
         else if(SWITCH.test(nv)) ncat = 'switch';
         else if(/^\(?(ON|OFF)\)?(\s*[\/-]\s*\(?(ON|OFF)\)?)+$/i.test(nv) && SWITCH.test((/(SPDT|DPDT|3PDT|SPST|DPST|4PDT)/i.exec(nt) || [''])[0])){ nv = (/(SPDT|DPDT|3PDT|SPST|DPST|4PDT)/i.exec(nt))[1] + ' ' + nv; ncat = 'switch'; }
-        else if(/trim/i.test(nt) && isFinite(ohms(nv))) ncat = 'trimpot';
+        else if(/^\(?(ON|OFF)\)?(\s*[\/-]\s*\(?(ON|OFF)\)?){1,2}$/i.test(nv)){ nv = (/\/.*\//.test(nv) ? 'DPDT ' : 'SPDT ') + nv; ncat = 'switch'; }
+        else if(/\bLED$/i.test(clean(cells[i])) && /([35]\s?mm|red|green|yellow|blue|white|orange|amber)/i.test(nv)) ncat = 'led';
+        else if(/^\d+(\.\d+)?\s?[RKM]\d*(\s*(trim(mer|pot)?|multi-?turn))?$/i.test(nv) && (/trim/i.test(nt + ' ' + nv) || trimDoc)) ncat = 'trimpot';
+        else if(/^\d+(\.\d+)?\s?[RKM]\d*$/i.test(nv) && /^[A-Z][A-Z .]{1,12}$/.test(clean(cells[i]))){ check.push({ref:clean(cells[i]).toUpperCase(), raw:clean(line), val:nv, cat:'trimpot'}); i += 2; continue; }
         if(ncat){
           var nm = clean(cells[i]).toUpperCase(), j2 = i + 2;
           if(nt && /pot|potentiometer|pcb mount|right.angle|16mm|9mm|toggle|switch|trim/i.test(nt)) j2++;
@@ -539,9 +604,22 @@ function parseDoc(text){
   });
   var mode = 'refs';
   if(!parts.length){ mode = 'list'; parts = parseList(lines, check); }
+  else typeFromList(parts, parseList(lines, []));
   /* a designator we did read somewhere else in the doc (schematic labels, pin tables) is not worth a look */
   var cs = {}; check = check.filter(function(c){ var k = c.ref.toUpperCase(); if(seen[k]) return false; if(cs[k]){ if(cs[k].val.indexOf(c.val) < 0) cs[k].val += ' / ' + c.val; return false; } cs[k] = c; return true; });
   return {parts:parts, check:check, dup:dup, mode:mode, conflicts:conflicts};
+}
+/* the doc's BOM table said only "C6 | 1µ"; its shopping list says "1µ | Film | 3": use that. When a value is split across types
+   (Blue Steel: "1uF 3 Film / 1uF 1 Electrolytic"), hand the types out in list order and keep it marked for a look if counts don't add up. */
+function typeFromList(parts, listed){
+  var by = {};
+  listed.forEach(function(l){ if(!CAPS[l.cat] || l.guessed) return; (by[l.key] = by[l.key] || []).push({cat:l.cat, left:l.n}); });
+  parts.forEach(function(p){
+    if(!CAPS[p.cat] || !p.guessed || !by[p.key]) return;
+    var opts = by[p.key], total = opts.reduce(function(a, o){ return a + o.left; }, 0);
+    var o = opts.filter(function(x){ return x.left > 0; })[0] || opts[opts.length - 1];
+    p.cat = o.cat; o.left -= p.n || 1; p.guessed = opts.length > 1 && total < 1 ? true : false; p.fromList = true;
+  });
 }
 function isPotVal(c){ return !!potKey(c); }
 function isName2(cells, j){ return isName(cells[j]) && j + 1 < cells.length && (isPotVal(cells[j + 1]) || SWITCH.test(cells[j + 1])); }
@@ -567,7 +645,14 @@ function parseList(lines, check){
 }
 /* a bare value with no designator: what is it? */
 function guessPart(val, typ){
-  var v = clean(val), t = clean(typ), both = v + ' ' + t;
+  var v = clean(val), t = clean(typ);
+  var tw = /^(.*?)\s+((?:metal film |carbon film )?(resistors?|potentiometers?|pots?|capacitors?|caps?|diodes?|transistors?|op-?amps?|ics?)\b.*)$/i.exec(v);
+  if(tw && tw[1]){ v = tw[1]; t = (tw[2] + ' ' + t).trim(); }
+  var both = v + ' ' + t;
+  /* bare chip/diode numbers people write without the prefix: 4558, 741, 4049, 4148, 914 */
+  if(/^(4558|1458|741|358|4049|4069|4013|072|071|074|386|2399|3080|13700)$/.test(v) && !/resistor|ohm/i.test(t)) return makePart('ic', v, t);
+  if(/^(4148|914|4001|4007|5817|5818|5819|34A)$/i.test(v) && !/resistor|ohm/i.test(t)) return makePart('diode', v, t);
+  if(/^[1-9]\d[1-6]$/.test(v) && !/resistor|ohm|metal|carbon/i.test(t)) return null;   /* 104, 473: a cap code or a resistor? ask, don't guess */
   if(isPotVal(v) || /pot|potentiometer/i.test(t)) return makePart('pot', v, t);
   if(/trim/i.test(both)) return makePart('trimpot', v, t);
   if(SWITCH.test(v)) return makePart('switch', v, t);
@@ -599,7 +684,7 @@ function needOf(boards){
 }
 /* a cap the doc didn't type ("cap") or a guessed type can be covered by stock of any cap type with that value: we don't
    pretend to know better. Exact type first, then same value any cap type only for guessed rows. */
-var CAPS = {ceramic:1, film:1, electrolytic:1, tantalum:1, cap:1};
+var CAPS = {ceramic:1, film:1, electrolytic:1, bipolar:1, tantalum:1, cap:1};
 function stockMap(stock){ var o = {}; (stock || []).forEach(function(s){ if(!s || !s.cat) return; var k = s.cat + '|' + s.key; o[k] = (o[k] || 0) + Math.max(0, Math.round(+s.qty || 0)); }); return o; }
 function orderOf(boards, stock, opts){
   opts = opts || {};
@@ -618,6 +703,7 @@ function orderOf(boards, stock, opts){
     r.short = Math.max(0, r.need - r.have);
     r.buy = r.short && opts.round10 && (r.cat === 'resistor' || r.cat === 'ceramic') ? Math.ceil(r.short / 10) * 10 : r.short;
     r.sku = r.short ? skuFor(r) : '';
+    r.price = r.sku && PRICES[r.sku] ? PRICES[r.sku] : 0;
   });
   rows.sort(function(a, b){ return CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || sortVal(a) - sortVal(b) || (a.key < b.key ? -1 : 1); });
   return rows;
@@ -639,10 +725,12 @@ function parseStock(text){
     var l = clean(line); if(!l) return;
     var sku = /\bA-\d{2,5}\b/i.exec(l);
     if(sku){
+      /* "A-1136,3" (our own Quick Order lines), "A-5519 B100K 16mm 2 $0.90 $1.80", "SKU: A-2244 ... Qty: 10" */
       var p0 = SKU_REV()[sku[0].toUpperCase()];
-      var rest = l.replace(sku[0], ' ').replace(/\$\s?\d+(\.\d+)?/g, ' ');
-      var qm = /(?:qty|quantity|x|×)\s*:?\s*(\d{1,5})\b/i.exec(rest) || /(?:^|\s)(\d{1,5})\s*(?:pcs|pieces|x)?\s*$/i.exec(rest) || /(?:^|\s)(\d{1,5})(?:\s|$)/.exec(rest);
-      if(p0 && qm){ out.push({cat:p0.cat, key:p0.key, label:p0.label, qty:+qm[1], src:l}); return; }
+      var rest = l.replace(sku[0], ' ').replace(/\$\s?\d+(\.\d+)?/g, ' ').replace(/\bSKU\s*:?/i, ' ');
+      var qm = /^\s*[,;\t]\s*(\d{1,5})\s*$/.exec(rest) || /(?:qty|quantity|x|×)\s*:?\s*(\d{1,5})\b/i.exec(rest) || /(?:^|\s)(\d{1,5})\s*(?:pcs|pieces|x)?\s*$/i.exec(rest) || /(?:^|\s)(\d{1,5})(?:\s|$)/.exec(rest);
+      if(!p0 && qm){ var txt = rest.replace(qm[0], ' ').replace(/\b\d+(\.\d+)?\s?mm\b/ig, ' ').trim(); var g = txt && firstPart(txt); if(g) p0 = g; }
+      if(p0 && qm){ out.push({cat:p0.cat, key:p0.key, label:p0.label, qty:+qm[1], src:l, guessed:!!p0.guessed}); return; }
       bad.push(l); return;
     }
     var m = /^(.*?)[\s,;:=x×*]+(\d{1,5})\s*(pcs|pieces|x)?$/i.exec(l) || /^(\d{1,5})\s*[x×]?\s+(.*)$/i.exec(l);
@@ -657,9 +745,17 @@ function parseStock(text){
   return {items:out, bad:bad};
 }
 
+/* the first readable part in a product title: "B100K 16mm Potentiometer", "TL072 Dual Op-Amp DIP-8", "10K OHM 1/4W 1% Metal Film" */
+function firstPart(txt){
+  var w = clean(txt).split(' ');
+  for(var k = Math.min(3, w.length); k >= 1; k--) for(var i = 0; i + k <= Math.min(w.length, 4); i++){
+    var g = guessPart(w.slice(i, i + k).join(' '), w.slice(i + k).join(' ')); if(g) return g; }
+  return null;
+}
+
 /* ---------- Tayda part numbers ----------
    SKUS (inlined by build.py from tayda_skus.json, community list from github.com/reghartner/bommer, ISC). Indexed by our keys. */
-var SKUS = root.PEDAL_SKUS || {};
+var SKUS = root.PEDAL_SKUS || {}, PRICES = root.PEDAL_PRICES || {};
 var IDX = null, REV = null;
 function index(){
   if(IDX) return IDX;
@@ -669,17 +765,27 @@ function index(){
   ['ceramic', 'film'].forEach(function(c){ Object.keys(SKUS[c] || {}).forEach(function(k){ var p = pf(k); if(isFinite(p)) put(c + '|' + pfLabel(p), SKUS[c][k]); }); });
   var EV = [25, 35, 50, 63, 16];
   var el = {}; Object.keys(SKUS.electrolytic || {}).forEach(function(k){ var m = /^(.*)_(\d+(?:\.\d+)?)V$/.exec(k); if(!m) return; var p = pf(m[1]); if(!isFinite(p)) return; (el[pfLabel(p)] = el[pfLabel(p)] || {})[+m[2]] = SKUS.electrolytic[k]; });
-  Object.keys(el).forEach(function(v){ for(var i = 0; i < EV.length; i++) if(el[v][EV[i]]){ put('electrolytic|' + v, el[v][EV[i]]); IDX['electrolytic|' + v + '|V'] = EV[i]; break; } });
-  Object.keys(SKUS.diode || {}).forEach(function(k){ if(/^(MM|BAS|LL|FDLL|PMEG|SOD)|W[A-Z]?$|,/.test(k)) return; put('diode|' + k.toUpperCase(), SKUS.diode[k]); });
-  Object.keys(SKUS.transistor || {}).forEach(function(k){ if(/^MMBT|^MMBF|^BSS|^SOT/.test(k)) return; put('transistor|' + k.toUpperCase(), SKUS.transistor[k]); });
-  Object.keys(SKUS.ic || {}).forEach(function(k){ if(/(D|DT|DR|DR2G|F|FVM|MX)$/.test(k) && !/^(CD|HT)/.test(k)) return; put('ic|' + k.toUpperCase(), SKUS.ic[k]); });
+  Object.keys(el).forEach(function(v){ IDX['electrolytic|' + v + '|volts'] = el[v]; });
+  var SMD = /^(MM|BAS|BAT54|LL|FDLL|PMEG|SOD|BZT|BZX84|MMSZ|TZM|BC8\d\d|2N7002|BSS|SOT)|W[A-Z]?$|-GS08$|M96$|,/;
+  Object.keys(SKUS.diode || {}).forEach(function(k){ if(SMD.test(k)) return; put('diode|' + k.toUpperCase(), SKUS.diode[k]); });
+  Object.keys(SKUS.transistor || {}).forEach(function(k){ if(SMD.test(k)) return; put('transistor|' + k.toUpperCase(), SKUS.transistor[k]); });
+  /* ICs: DIP only. SOIC suffixes (D, DR, DT, F, FVM, MX, M96) are dropped; CD4049UBE stays, CD4049UBDR goes. Keys go through the
+     same canonIc() as the docs so TL072CP in the table meets TL072 in a doc; a DIP-looking key wins over a bare one. */
+  Object.keys(SKUS.ic || {}).forEach(function(k){ var K = k.toUpperCase(); if(/(D|DT|DR|DR2G|F|FVM|MX|M96|BM96|UBDR|PW|PWR)$/.test(K) && !/(UBE|BE)$/.test(K)) return; var ck = 'ic|' + canonIc(K); if(!IDX[ck] || /(CP|P|N|BE|UBE)$/.test(K)) IDX[ck] = SKUS.ic[k]; });
   Object.keys(SKUS.led || {}).forEach(function(k){ put('led|3mm ' + k.toLowerCase(), SKUS.led[k]); });
   Object.keys(SKUS.trimpot || {}).forEach(function(k){ var o = ohms(k); if(isFinite(o)) put('trimpot|' + ohmLabel(o), SKUS.trimpot[k]); });
   return IDX;
 }
 function SKU_REV(){
   if(REV) return REV;
-  REV = {}; var I = index();
+  REV = {};
+  /* reading a Tayda order back into the drawers can use the whole community list: a wrong guess there is shown before it is added */
+  var A = root.PEDAL_SKUS_ALL || {};
+  Object.keys(A).forEach(function(c){ Object.keys(A[c] || {}).forEach(function(k){ var g = c === 'resistor' ? makePart('resistor', k, '') : c === 'potentiometer' ? makePart('pot', k, '') :
+    (c === 'ceramic' || c === 'film') ? makePart('cap', k, c) : c === 'electrolytic' ? makePart('cap', k.split('_')[0], 'electrolytic') : c === 'diode' ? makePart('diode', k, '') :
+    c === 'transistor' ? makePart('transistor', k, '') : c === 'ic' ? makePart('ic', k, '') : c === 'trimpot' ? makePart('trimpot', k, '') : c === 'led' ? makePart('led', k, '3mm') : null;
+    if(g && !REV[A[c][k]]) REV[A[c][k]] = g; }); });
+  var I = index();
   Object.keys(I).forEach(function(k){ var c = k.split('|'); if(c.length !== 2) return; if(!REV[I[k]]) REV[I[k]] = {cat:c[0], key:c[1], label:c[0] === 'led' ? 'LED ' + c[1] : c[1]}; });
   return REV;
 }
@@ -687,18 +793,30 @@ function SKU_REV(){
 function icCore(k){ for(var i = 0; i < IC_CORES.length; i++){ var re = new RegExp('(^|[A-Z])' + IC_CORES[i] + '(?!\\d)'); if(re.test(k)) return IC_CORES[i]; } return ''; }
 function skuFor(r){
   var I = index(), k = r.cat + '|' + r.key;
+  if(r.cat === 'electrolytic'){ var e = elecPick(r); return e ? e.sku : ''; }
   if(I[k]) return I[k];
   if(r.cat === 'transistor'){ var s = r.key.replace(/([A-Z]{2}\d{3})[A-Z]$/, '$1'); if(I['transistor|' + s]) return I['transistor|' + s]; }
-  if(r.cat === 'ic'){ var core = icCore(r.key); if(core){ var hit = ''; Object.keys(I).some(function(x){ if(x.indexOf('ic|') !== 0) return false; if(icCore(x.slice(3)) === core){ hit = I[x]; return true; } return false; }); return hit; } }
+  if(r.cat === 'ic'){ if(I['ic|' + canonIc(r.key)]) return I['ic|' + canonIc(r.key)]; var core = icCore(r.key); if(core){ var hit = ''; Object.keys(I).some(function(x){ if(x.indexOf('ic|') !== 0) return false; if(icCore(x.slice(3)) === core){ hit = I[x]; return true; } return false; }); return hit; } }
   if(r.cat === 'led'){ var m = /(red|green|yellow|blue|white)/.exec(r.key); if(m && I['led|3mm ' + m[1]] && /^3mm|^any/.test(r.key) === false && /^5mm/.test(r.key)) return ''; if(m && I['led|3mm ' + m[1]] && !/^5mm/.test(r.key)) return I['led|3mm ' + m[1]]; }
   return '';
 }
-function elecVolt(r){ var I = index(); return I['electrolytic|' + r.key + '|V'] || 0; }
+/* electrolytic: the lowest voltage Tayda has that is at least what the doc asks for, and never under 25V (9V pedals, 18V options) */
+function elecPick(r){
+  var vs = index()['electrolytic|' + r.key + '|volts']; if(!vs) return null;
+  var want = Math.max(25, +r.volt || 0), best = null;
+  Object.keys(vs).forEach(function(v){ v = +v; if(v >= want && (best === null || v < best)) best = v; });
+  return best === null ? null : {sku:vs[best], v:best};
+}
+function elecVolt(r){ var e = elecPick(r); return e ? e.v : 0; }
 
 /* ---------- outputs ---------- */
-function taydaLines(rows){ return rows.filter(function(r){ return r.buy && r.sku; }).map(function(r){ return r.sku + ',' + r.buy; }).join('\n'); }
+function taydaLines(rows){
+  var o = {}, order = [];
+  rows.forEach(function(r){ if(!r.buy || !r.sku) return; if(!(r.sku in o)){ o[r.sku] = 0; order.push(r.sku); } o[r.sku] += r.buy; });
+  return order.map(function(k){ return k + ',' + o[k]; }).join('\n');
+}
 function csvOf(rows){
-  function q(s){ s = String(s == null ? '' : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function q(s){ s = String(s == null ? '' : s); if(/^[=+@\t\r]/.test(s) || /^-[\d(=+@-]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
   var h = 'category,value,need,have,buy,tayda_sku,used_in';
   return [h].concat(rows.map(function(r){ return [CAT_ONE[r.cat], r.label, r.need, r.have, r.buy, r.sku, Object.keys(r.boards).map(function(b){ return b + ' ×' + r.boards[b]; }).join('; ')].map(q).join(','); })).join('\n');
 }
@@ -711,7 +829,7 @@ function searchUrl(r){
 
 var API = {linesFromItems:linesFromItems, parseDoc:parseDoc, parseList:parseList, makePart:makePart, guessPart:guessPart, ohms:ohms, pf:pf, potKey:potKey, refInfo:refInfo,
   cellsOf:cellsOf, needOf:needOf, orderOf:orderOf, coverage:coverage, parseStock:parseStock, skuFor:skuFor, elecVolt:elecVolt, taydaLines:taydaLines, csvOf:csvOf, searchUrl:searchUrl,
-  CATS:CATS, CAT_NAME:CAT_NAME, CAT_ONE:CAT_ONE, pkey:pkey, ohmLabel:ohmLabel, pfLabel:pfLabel, setSkus:function(s){ SKUS = s || {}; IDX = null; REV = null; }, index:function(){ return index(); }};
+  CATS:CATS, CAT_NAME:CAT_NAME, CAT_ONE:CAT_ONE, pkey:pkey, ohmLabel:ohmLabel, pfLabel:pfLabel, setSkus:function(s, pr, all){ SKUS = s || {}; if(pr) PRICES = pr; if(all) root.PEDAL_SKUS_ALL = all; IDX = null; REV = null; }, firstPart:firstPart, canonIc:canonIc, elecPick:function(r){ return elecPick(r); }, index:function(){ return index(); }};
 if(typeof module !== 'undefined' && module.exports) module.exports = API; else root.PB = API;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -771,7 +889,11 @@ var APP_KEY = 'pedal-bom';
 var GIFT_OK = {};
 function giftAsk(h){ return fetch(VERIFY_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
 var PRO = {key:'', kind:''};
-function loadPro(){ var o = lsGet(PROKEY, null); if(o && typeof o === 'object') PRO = Object.assign({key:'', kind:''}, o); }
+function loadPro(){
+  var o = lsGet(PROKEY, null);
+  if(o && typeof o === 'object' && typeof o.key === 'string') PRO = Object.assign({key:'', kind:''}, o);
+  else PRO = {key:'', kind:''};
+}
 function isPro(){ return !!PRO.key; }
 function affCode(){
   var a = ''; try{ a = new URLSearchParams(location.search).get('a') || ''; }catch(e){}
@@ -844,9 +966,9 @@ function gcDrain(){ if(!GCQ.length){ GCBUSY = false; return; } GCBUSY = true;
   var n = GCQ.shift(); try{ window.goatcounter.count({path:n, title:n, event:true}); }catch(e){} setTimeout(gcDrain, 700); }
 function gcCount(name){ if(!GC_CODE || SKIP) return; GCQ.push(name); if(!GCBUSY){ GCBUSY = true; setTimeout(gcDrain, 1500); } }
 function gcPlain(name){ if(SRC !== 'selftest') gcCount(name); }
-function track(name){ if(SRC === 'selftest') return; gcCount(name); if(SRC && FUNNEL_EV[name]) gcCount(name + '.' + SRC); }
-function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; try{ if(sessionStorage.getItem('pb.once.' + name)) return; sessionStorage.setItem('pb.once.' + name, '1'); }catch(e){} track(name); }
-function trackEver(name){ if(SRC === 'selftest') return; if(ONCE['ever.' + name]) return; ONCE['ever.' + name] = 1; var seen = lsGet('pb.ever', {}); if(!seen || typeof seen !== 'object') seen = {}; if(seen[name]) return; seen[name] = Date.now(); lsSet('pb.ever', seen); track(name); }
+function track(name){ if(SRC === 'selftest') return; if(S.example && name !== 'example') return; gcCount(name); if(SRC && FUNNEL_EV[name]) gcCount(name + '.' + SRC); }
+function trackOnce(name){ if(S.example && name !== 'example') return; if(ONCE[name]) return; ONCE[name] = 1; try{ if(sessionStorage.getItem('pb.once.' + name)) return; sessionStorage.setItem('pb.once.' + name, '1'); }catch(e){} track(name); }
+function trackEver(name){ if(SRC === 'selftest' || S.example) return; if(ONCE['ever.' + name]) return; ONCE['ever.' + name] = 1; var seen = lsGet('pb.ever', {}); if(!seen || typeof seen !== 'object') seen = {}; if(seen[name]) return; seen[name] = Date.now(); lsSet('pb.ever', seen); track(name); }
 var HUMAN = false, HUMAN_Q = [];
 function whenHuman(fn){ if(HUMAN) fn(); else HUMAN_Q.push(fn); }
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function(n){ window.addEventListener(n, function(e){ if(HUMAN || (e && e.isTrusted === false)) return; HUMAN = true; var q = HUMAN_Q; HUMAN_Q = []; q.forEach(function(f){ try{ f(); }catch(err){} }); }, {capture:true, passive:true}); });
@@ -868,11 +990,11 @@ function loadPdfJs(){
   if(pdfReady) return pdfReady;
   pdfReady = new Promise(function(res, rej){
     var s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js'; s.crossOrigin = 'anonymous';
-    s.onload = function(){ var lib = window.pdfjsLib; if(!lib){ rej(new Error('pdf.js missing')); return; }
+    s.onload = function(){ var lib = window.pdfjsLib; if(!lib){ var e = new Error('pdf.js missing'); e.code = 'PDFJS_LOAD'; rej(e); return; }
       try{ var blob = new Blob(["importScripts('" + PDFJS + "pdf.worker.min.js');"], {type:'application/javascript'}); lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob); }
       catch(e){ lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; }
       res(lib); };
-    s.onerror = function(){ pdfReady = null; rej(new Error('could not load the PDF reader')); };
+    s.onerror = function(){ pdfReady = null; var e = new Error('could not load the PDF reader'); e.code = 'PDFJS_LOAD'; rej(e); };
     document.head.appendChild(s);
   });
   return pdfReady;
@@ -893,15 +1015,16 @@ function addFiles(files){
   files = Array.prototype.filter.call(files || [], function(f){ return /\.pdf$/i.test(f.name) || f.type === 'application/pdf'; });
   if(!files.length){ toast('Pick PDF build docs'); return; }
   if(S.example) leaveExample();
-  var chain = Promise.resolve(), added = 0, empty = [], failed = [];
+  var chain = Promise.resolve(), added = 0, empty = [], failed = [], loadBlocked = false;
   toast('Reading ' + files.length + ' ' + plural(files.length, 'PDF') + '…');
   files.forEach(function(f){ chain = chain.then(function(){
     if(!canAddBoard()){ return; }
     return readPdf(f).then(function(lines){
       var r = PB.parseDoc(lines);
       if(!r.parts.length){ empty.push(f.name); track('pdf-empty'); return; }
+      if(!canAddBoard()){ return; }
       S.boards.push(newBoard(nameFromFile(f), 1, 'pdf', f.name, r)); added++; trackEver('board-pdf');
-    }, function(err){ failed.push(f.name); });
+    }, function(err){ if(err && err.code === 'PDFJS_LOAD') loadBlocked = true; failed.push(f.name); });
   }); });
   chain.then(function(){
     var more = files.length - added - empty.length - failed.length;
@@ -909,10 +1032,11 @@ function addFiles(files){
     var msg = [];
     if(added) msg.push('Added ' + added + ' ' + plural(added, 'board'));
     if(empty.length) msg.push(empty.length + ' had no parts list we could read: paste it instead');
-    if(failed.length) msg.push(failed.length + ' could not be opened');
+    if(loadBlocked) msg.push('The PDF reader could not load (offline or blocked): paste the parts list instead');
+    else if(failed.length) msg.push(failed.length + ' could not be opened');
     if(more > 0){ msg.push(more + ' not added: the free version merges ' + FREE_BOARDS + ' boards'); limitBoards(); }
     toast(msg.join('. ') || 'Nothing added');
-    if(empty.length && !added) openPaste(nameFromFile({name:empty[0]}));
+    if((empty.length || loadBlocked) && !added) openPaste(nameFromFile({name:(empty[0] || failed[0])}));
   });
 }
 function newBoard(name, qty, src, file, r){
@@ -921,7 +1045,7 @@ function newBoard(name, qty, src, file, r){
 function openPaste(name){ $('pasteBox').hidden = false; if(name) $('pasteName').value = name; $('pasteText').focus(); }
 
 /* ---------- render: boards ---------- */
-var CAT_OPTS = ['resistor', 'ceramic', 'film', 'electrolytic', 'tantalum', 'diode', 'led', 'transistor', 'ic', 'pot', 'trimpot', 'switch', 'other'];
+var CAT_OPTS = ['resistor', 'ceramic', 'film', 'electrolytic', 'bipolar', 'tantalum', 'diode', 'led', 'transistor', 'ic', 'pot', 'trimpot', 'switch', 'other'];
 function catSelect(cur, attrs){ return '<select ' + attrs + '>' + CAT_OPTS.map(function(c){ return '<option value="' + c + '"' + (c === cur || (cur === 'cap' && c === 'film') ? ' selected' : '') + '>' + esc(PB.CAT_ONE[c]) + '</option>'; }).join('') + '</select>'; }
 function partCount(b){ return b.parts.reduce(function(a, p){ return a + (p.off ? 0 : p.n); }, 0); }
 function renderBoards(){
@@ -958,28 +1082,31 @@ function renderBoards(){
   }).join('');
 }
 function partsTable(b){
-  return '<table class="parts"><thead><tr><th>Where</th><th>Value</th><th>Type</th><th class="hide-s">Qty</th><th>Use</th><th></th></tr></thead><tbody>'
+  return '<div class="parts-wrap"><table class="parts"><thead><tr><th>Where</th><th>Value</th><th>Type</th><th>Qty</th><th>Use</th><th></th></tr></thead><tbody>'
     + b.parts.map(function(p, k){
       return '<tr class="' + (p.off ? 'off' : '') + '" data-p="' + k + '"><td class="mono">' + esc(p.ref || '—') + '</td>'
         + '<td><input type="text" data-f="pval" value="' + esc(p.raw || p.label) + '" aria-label="Value"></td>'
         + '<td>' + catSelect(p.cat, 'data-f="pcat" aria-label="Type"') + (p.guessed ? '<span class="bad" title="The doc didn\'t say which kind; we guessed from the value">guessed</span>' : '') + '</td>'
-        + '<td class="hide-s"><input type="number" data-f="pn" min="1" max="500" value="' + p.n + '" style="width:64px" aria-label="Quantity"></td>'
+        + '<td><input type="number" data-f="pn" min="1" max="500" value="' + p.n + '" style="width:64px" aria-label="Quantity"></td>'
         + '<td><input type="checkbox" data-f="pon"' + (p.off ? '' : ' checked') + ' aria-label="Include in the order"></td>'
         + '<td><button class="iconbtn" type="button" data-act="delPart" aria-label="Remove part" style="width:32px;height:32px;font-size:16px">×</button></td></tr>';
     }).join('')
-    + '</tbody></table><div class="bactions"><button class="btn small" type="button" data-act="addPart">+ Add a part</button></div>';
+    + '</tbody></table></div><div class="bactions"><button class="btn small" type="button" data-act="addPart">+ Add a part</button></div>';
 }
 /* edited value/type -> re-read the part the same way the doc reader does */
 function reread(p, val, cat){
-  var c = cat === 'ceramic' || cat === 'film' || cat === 'electrolytic' || cat === 'tantalum' ? 'cap' : cat;
-  var q = PB.makePart(c, val, c === 'cap' ? cat : '');
-  if(!q) q = PB.guessPart(val, '');
+  var raw = String(val == null ? '' : val).trim();
+  if(!raw) return null;
+  var c = cat === 'ceramic' || cat === 'film' || cat === 'electrolytic' || cat === 'bipolar' || cat === 'tantalum' ? 'cap' : cat;
+  var q = PB.makePart(c, raw, c === 'cap' ? cat : '');
+  if(!q && cat === 'pot') return null;
+  if(!q) q = PB.guessPart(raw, '');
   if(!q || (c !== 'other' && q.cat !== cat && !(c === 'cap' && q.cat === cat))) {
-    if(q && c === 'cap' && /^(ceramic|film|electrolytic|tantalum)$/.test(q.cat)) q.cat = cat;
-    else q = {cat:cat, key:String(val).trim().toUpperCase().slice(0, 40), label:String(val).trim().slice(0, 40)};
+    if(q && c === 'cap' && /^(ceramic|film|electrolytic|bipolar|tantalum)$/.test(q.cat)) q.cat = cat;
+    else q = {cat:cat, key:raw.toUpperCase().slice(0, 40), label:raw.slice(0, 40)};
   }
   if(!q.key) return null;
-  p.cat = q.cat; p.key = q.key; p.label = q.label; p.guessed = false; p.raw = String(val).trim().slice(0, 60);
+  p.cat = q.cat; p.key = q.key; p.label = q.label; p.guessed = false; p.raw = raw.slice(0, 60);
   return p;
 }
 
@@ -1024,7 +1151,7 @@ var lastRows = [];
 function renderOrder(){
   var el = $('order'), act = activeBoards();
   if(!S.boards.length || !act.length){
-    el.innerHTML = '<div class="empty">' + (S.boards.length ? 'Every board is marked built. Set how many you\'re building above.' : 'Add a board above and the order shows up here.') + '</div>';
+    el.innerHTML = '<div class="empty">' + (S.boards.length ? 'Every board is marked built. Set how many you\'re building above.' : 'Add a board above and the order shows up here.<div class="bactions"><button class="btn gold small" type="button" data-act="loadSample">Load realistic sample</button></div>') + '</div>';
     lastRows = []; return;
   }
   var rows = rowsNow(); lastRows = rows;
@@ -1032,7 +1159,9 @@ function renderOrder(){
   buy.forEach(function(r){ pieces += r.buy; if(!r.sku) noSku++; });
   rows.forEach(function(r){ if(r.have) covered++; });
   if(buy.length && !S.example) trackEver('order-shown');
-  var h = '<p class="sumline">' + (buy.length ? '<b>' + pieces + '</b> ' + plural(pieces, 'part') + ' to buy, ' + buy.length + ' ' + plural(buy.length, 'value') : '<b>Nothing to buy.</b> Your drawers cover every part') + ' for ' + act.map(function(b){ return (b.qty > 1 ? b.qty + ' × ' : '') + esc(b.name); }).join(', ') + '.'
+  var stockOver = !isPro() && !S.example && S.stock.length > FREE_STOCK;
+  var h = (stockOver ? '<p class="note" style="margin:0 0 10px;color:var(--red);font-weight:700">Note: Free deducts your first ' + FREE_STOCK + ' drawer lines (' + S.stock.length + ' saved). <a href="#proSec">Unlock Pro</a> to subtract every drawer line.</p>' : '')
+    + '<p class="sumline">' + (buy.length ? '<b>' + pieces + '</b> ' + plural(pieces, 'part') + ' to buy, ' + buy.length + ' ' + plural(buy.length, 'value') : '<b>Nothing to buy.</b> Your drawers cover every part') + ' for ' + act.map(function(b){ return (b.qty > 1 ? b.qty + ' × ' : '') + esc(b.name); }).join(', ') + '.'
     + (covered ? ' ' + covered + ' ' + plural(covered, 'value') + ' come out of your drawers.' : '') + '</p>';
   h += '<div class="ordwrap"><div class="sheet"><table class="ord"><thead><tr><th>Value</th><th class="num hide-s">Need</th><th class="num hide-s">Have</th><th class="num">Buy</th><th>Tayda #</th></tr></thead><tbody>';
   var cat = '';
@@ -1042,12 +1171,16 @@ function renderOrder(){
     var extra = r.cat === 'electrolytic' && r.sku ? PB.elecVolt(r) + 'V' : '';
     h += '<tr class="' + (r.buy ? '' : 'got') + '"><td><span class="v">' + esc(r.label) + '</span>' + (r.guessed ? '<span class="tag" title="The build doc didn\'t say which kind; guessed from the value">type guessed</span>' : '') + (r.alt ? '<span class="tag">' + r.alt + ' from your other caps of this value</span>' : '') + '<span class="used">' + esc(used) + '</span></td>'
       + '<td class="num hide-s">' + r.need + '</td><td class="num hide-s">' + (r.have || '') + '</td><td class="num"><b>' + (r.buy || '✓') + '</b>' + (r.buy > r.short ? '<span class="used">need ' + r.short + '</span>' : '') + '</td>'
-      + '<td>' + (r.buy ? (r.sku ? '<span class="sku">' + esc(r.sku) + '</span>' + (extra ? '<span class="used">' + extra + '</span>' : '') : '<a href="' + esc(PB.searchUrl(r)) + '" target="_blank" rel="noopener">search</a>') : '') + '</td></tr>';
+      + '<td>' + (r.buy ? (r.sku ? '<span class="sku">' + esc(r.sku) + '</span>' + (extra ? '<span class="used">' + extra + '</span>' : '') : '<a href="' + esc(PB.searchUrl(r)) + '" target="_blank" rel="noopener noreferrer">search</a>') : '') + '</td></tr>';
   });
-  h += '</tbody></table></div><div class="side">'
+  var hasSwitch = rows.some(function(r){ return r.cat === 'switch'; });
+  h += '</tbody></table>'
+    + (rows.length >= 6 && !hasSwitch ? '<p class="offboard"><b>Off-board hardware check:</b> most PCB build docs omit the enclosure (125B/1590B), 3PDT footswitch, 1/4&quot; jacks, 9V DC jack, LED bezel and knobs. Check your bench before checking out.</p>' : '')
+    + '</div><div class="side">'
     + '<h3>Send it to Tayda</h3>'
     + '<button class="btn gold" type="button" data-act="copyTayda"' + (buy.length && buy.length > noSku ? '' : ' disabled') + '>Copy for Quick Order</button>'
-    + '<p>Paste into Tayda\'s <a href="https://www.taydaelectronics.com/quick-order/" target="_blank" rel="noopener">Quick Order</a> page: one <span class="mono">A-number,qty</span> per line. ' + (noSku ? noSku + ' ' + plural(noSku, 'value has', 'values have') + ' no Tayda number here (pots, switches, specials): use the search links. ' : '') + 'Check the cart before you pay.</p>'
+    + '<p>Paste into Tayda\'s <a href="https://www.taydaelectronics.com/quick-order/" target="_blank" rel="noopener noreferrer">Quick Order</a> page: one <span class="mono">A-number,qty</span> per line. ' + (noSku ? noSku + ' ' + plural(noSku, 'value is', 'values are') + ' not yet in our verified Tayda list — use the search links. ' : '') + 'Check the cart before you pay.</p>'
+    + costLine(buy)
     + '<button class="btn" type="button" data-act="csv"' + (rows.length ? '' : ' disabled') + '>Download a spreadsheet (CSV)</button>'
     + '<button class="btn" type="button" data-act="print"' + (rows.length ? '' : ' disabled') + '>Print the list</button>'
     + '<label class="chk"><input type="checkbox" id="optRound"' + (S.round10 ? ' checked' : '') + '><span>Round resistors and ceramic caps up to 10 (Tayda sells them in tens)</span></label>'
@@ -1055,11 +1188,18 @@ function renderOrder(){
     + '</div></div>';
   el.innerHTML = h;
 }
+/* a rough total from Tayda's prices on the day the numbers were checked; only rows with a number and a price */
+function costLine(buy){
+  var tot = 0, priced = 0; buy.forEach(function(r){ if(r.sku && r.price){ tot += r.price * r.buy; priced++; } });
+  if(!priced) return '';
+  var rest = buy.length - priced;
+  return '<p>About <b>$' + tot.toFixed(2) + '</b> at Tayda for the ' + priced + ' ' + plural(priced, 'value') + ' with a verified SKU, before shipping' + (rest ? '; the other ' + rest + ' not priced here' : '') + '. Prices checked ' + esc($('skuDate').textContent) + '.</p>';
+}
 function renderPrint(){
   var rows = lastRows, act = activeBoards();
   $('printSheet').innerHTML = '<h1>Pedal BOM · ' + esc(niceDate(todayStr())) + '</h1><p>' + act.map(function(b){ return (b.qty > 1 ? b.qty + ' × ' : '') + esc(b.name); }).join(', ') + '</p>'
-    + '<table><thead><tr><th>Type</th><th>Value</th><th>Need</th><th>Have</th><th>Buy</th><th>Tayda #</th><th>Used in</th></tr></thead><tbody>'
-    + rows.map(function(r){ return '<tr><td>' + esc(PB.CAT_ONE[r.cat]) + '</td><td>' + esc(r.label) + '</td><td>' + r.need + '</td><td>' + (r.have || '') + '</td><td><b>' + (r.buy || '') + '</b></td><td>' + esc(r.buy ? r.sku : '') + '</td><td>' + esc(Object.keys(r.boards).join(', ')) + '</td></tr>'; }).join('')
+    + '<table><thead><tr><th></th><th>Type</th><th>Value</th><th>Need</th><th>Have</th><th>Buy</th><th>Tayda #</th><th>Used in</th></tr></thead><tbody>'
+    + rows.map(function(r){ return '<tr><td class="chk">☐</td><td>' + esc(PB.CAT_ONE[r.cat]) + '</td><td>' + esc(r.label) + '</td><td>' + r.need + '</td><td>' + (r.have || '') + '</td><td><b>' + (r.buy || '') + '</b></td><td>' + esc(r.buy ? r.sku : '') + '</td><td>' + esc(Object.keys(r.boards).join(', ')) + '</td></tr>'; }).join('')
     + '</tbody></table>' + (isPro() ? '' : '<p style="font-size:11px">samsbench.com/pedal-bom</p>');
 }
 
@@ -1069,9 +1209,10 @@ function renderPro(){
   if(isPro()){ el.innerHTML = '<h2>Pro is on</h2><p class="on">Every board merged and every drawer line counted. Thanks for buying.</p>'; return; }
   var u = buyUrl();
   el.innerHTML = '<h2>Pedal BOM Pro</h2>'
+    + '<p class="free-note"><b>Free forever:</b> merge up to ' + FREE_BOARDS + ' boards, keep ' + FREE_STOCK + ' drawer lines, import PDFs or pasted lists, copy Tayda Quick Order, CSV &amp; print, JSON backup.</p>'
     + '<ul><li>Merge every board you\'re building into one order (free merges ' + FREE_BOARDS + ')</li><li>Keep your whole parts stash in the drawers (free counts ' + FREE_STOCK + ' lines)</li><li>Print the list without our footer</li></ul>'
     + '<div class="plans">'
-    + '<div class="plan"><b>First month free</b>Then ' + PRICE + ' a month. Cancel any time.' + (u ? '<br><a class="btn" data-buy="month" href="' + esc(u) + '" target="_blank" rel="noopener">Start the free month</a>' : '<br><b style="font-size:16px">Checkout opens soon.</b>') + '</div>'
+    + '<div class="plan"><b>First month free</b>Then ' + PRICE + ' a month. Cancel any time.' + (u ? '<br><a class="btn" data-buy="month" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">Start the free month</a>' : '<br><b style="font-size:16px">Checkout opens soon.</b>') + '<p class="trust-note">Secure checkout by Whop · Cancel any time · 30-day refund guarantee</p></div>'
     + '</div>'
     + '<div class="prorow"><div><label class="f" for="licKey">Got a gift code, or already bought? Enter the code, or the email you paid with</label><input type="text" id="licKey" autocomplete="email" spellcheck="false" placeholder="you@example.com or GIFT-CODE"></div><div style="flex:0"><button class="btn" type="button" id="btnLic">Unlock Pro</button></div></div><p class="note" id="licNote" aria-live="polite"></p>';
 }
@@ -1130,7 +1271,7 @@ document.addEventListener('change', function(e){
   if(t.id === 'optRound'){ S.round10 = t.checked; changed(); return; }
   if(!f || !b) return;
   var p = t.closest('[data-p]') ? b.parts[+t.closest('[data-p]').dataset.p] : null;
-  if(f === 'pval' && p){ if(!reread(p, t.value, p.cat)) toast('That value couldn\'t be read'); changed(); return; }
+  if(f === 'pval' && p){ if(!reread(p, t.value, p.cat)) toast(p.cat === 'pot' ? 'Include a taper letter for pots (e.g. A100K, B25K)' : 'That value couldn\'t be read'); changed(); return; }
   if(f === 'pcat' && p){ reread(p, p.raw || p.label, t.value); changed(); return; }
   if(f === 'pon' && p){ p.off = !t.checked; changed(); return; }
   if(f === 'qty'){ if(t.value === '') { t.value = b.qty; } return; }
@@ -1150,11 +1291,16 @@ document.addEventListener('click', function(e){
     b.parts.push(np); b.open = true; changed(); toast('Added ' + c.ref + ': check its value and type below'); return; }
   if(act === 'chkDrop' && b){ b.check.splice(+a.dataset.k, 1); changed(); return; }
   if(act === 'built' && b){
-    var before = JSON.stringify(S.stock), used = 0;
-    PB.orderOf([{name:b.name, qty:1, parts:b.parts}], [], {}).forEach(function(r){ S.stock.forEach(function(s){ if(s.cat === r.cat && s.key === r.key && r.need){ var t2 = Math.min(s.qty, r.need); s.qty -= t2; r.need -= t2; used += t2; } }); });
+    var before = JSON.stringify(S.stock), used = 0, CAPS2 = {ceramic:1, film:1, electrolytic:1, bipolar:1, tantalum:1, cap:1};
+    PB.orderOf([{name:b.name, qty:1, parts:b.parts}], [], {}).forEach(function(r){
+      var rem = r.need;
+      S.stock.forEach(function(s){ if(rem && s.cat === r.cat && s.key === r.key){ var t2 = Math.min(s.qty, rem); s.qty -= t2; rem -= t2; used += t2; } });
+      if(rem && r.guessed && CAPS2[r.cat]) S.stock.forEach(function(s){ if(rem && CAPS2[s.cat] && s.key === r.key){ var t2 = Math.min(s.qty, rem); s.qty -= t2; rem -= t2; used += t2; } });
+    });
     var prevQ = b.qty; b.qty = Math.max(0, b.qty - 1); track('built-one'); changed();
     toast('Took ' + used + ' ' + plural(used, 'part') + ' out of your drawers' + (b.qty ? '; ' + b.qty + ' left to build' : ''), function(){ S.stock = JSON.parse(before); b.qty = prevQ; changed(); });
     return; }
+  if(act === 'loadSample'){ enterExample(); return; }
   if(act === 'copyTayda'){ var txt = PB.taydaLines(lastRows); if(!txt) return; copyText(txt).then(function(ok){ toast(ok ? 'Copied ' + txt.split('\n').length + ' lines. Paste them into Tayda Quick Order' : 'Copy didn\'t work: use the spreadsheet download'); }); if(!S.example) track('order-copy'); return; }
   if(act === 'csv'){ download('pedal-bom-' + todayStr() + '.csv', PB.csvOf(lastRows), 'text/csv'); if(!S.example) track('order-csv'); return; }
   if(act === 'print'){ renderPrint(); if(!S.example) track('order-print'); setTimeout(function(){ window.print(); }, 50); return; }
@@ -1192,6 +1338,7 @@ document.addEventListener('click', function(e){
   var buy = t.closest && t.closest('a[data-buy]'); if(buy){ trackOnce('buy-click'); return; }
 });
 document.addEventListener('auxclick', function(e){ var a = e.button === 1 && e.target.closest && e.target.closest('a[data-buy]'); if(a) trackOnce('buy-click'); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target && e.target.id === 'licKey'){ e.preventDefault(); unlock(); } });
 $('stockText').addEventListener('keydown', function(e){ if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)) previewStock(); });
 $('fileRestore').addEventListener('change', function(ev){
   var f = ev.target.files && ev.target.files[0]; if(!f) return;
